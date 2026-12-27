@@ -16,9 +16,9 @@ Fusion exports a part in the position it was modelled in, which often isn't the 
    | macOS | `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/` |
    | Windows | `%AppData%\Autodesk\Autodesk Fusion 360\API\AddIns\` |
 
-3. In **Utilities › Add-Ins**, select **STLOrientExport** and click **Run**. The add-in starts with Fusion from then on. **Export Face Down** appears in the **ERIKBUILD** panel on the **Solid** tab.
+3. In **Utilities › Add-Ins**, select **STLOrientExport** and click **Run**. The add-in starts with Fusion from then on. **Export Face Down** appears in the **Select** panel on the **Solid** tab. Fusion shows the same panel on most of the other design tabs, so the button is there too.
 
-To put the button in **Utilities › Make**, beside **3D Print**, set `use_custom_panel` to `false` in `STLOrientExport/config.json` and restart the add-in.
+To put the button in its own toolbar panel instead, **ERIKBUILD** on the **Solid** tab, set `use_custom_panel` to `true` in `STLOrientExport/config.json` and restart the add-in.
 
 ## Use
 
@@ -62,7 +62,7 @@ python3 -m unittest discover -s tests/unit -v
 
 The Fusion tests run inside Fusion. Link each folder in **Utilities › Add-Ins › Scripts and Add-Ins** with **+**, run it and read the PASS/FAIL lines in the Text Commands palette. The log and the files they save are also in `tests/fusion/output`.
 
-- `tests/fusion/STLOrientExportIntegrationTest` exports a test part with the add-in's code and checks the saved files. Open a saved design with a linked component first.
+- `tests/fusion/STLOrientExportIntegrationTest` exports a test part with the add-in's code, checks the saved files, and checks which panel the button goes in. Open a saved design with a linked component first.
 - `tests/fusion/STLOrientExportCommandTest` drives the running add-in's **Export Face Down** command end to end. Press **Save** in the first two Save dialogs and **Cancel** in the third.
 
 The two scripts whose names end in `Spike` record how Fusion itself exports. What they found is in the [plan](plans/2026-12-26_export-face-down.md#findings).

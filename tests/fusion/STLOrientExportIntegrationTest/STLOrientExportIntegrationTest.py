@@ -1,7 +1,9 @@
-# ABOUTME: In-Fusion integration test for STLOrientExport: builds the test part, exports it with the
-# ABOUTME: add-in code, reads the saved files back, and logs PASS/FAIL lines.
+# ABOUTME: In-Fusion integration test for STLOrientExport: builds the test part, exports it with the add-in code,
+# ABOUTME: reads the saved files back, checks where the add-in puts its button, and logs PASS/FAIL lines.
 import importlib
+import json
 import os
+import shutil
 import sys
 import traceback
 
@@ -187,6 +189,37 @@ def check_missing_folder_is_refused(export, messages, bracket):
         check(False, 'a folder that does not exist is refused')
 
 
+def addin_with(**settings):
+    """A copy of the add-in in the output folder, with these settings as its config.json."""
+    folder = support.output_path(TAG, 'addin')
+    shutil.copytree(support.ADDIN_DIR, folder, ignore=shutil.ignore_patterns('__pycache__'))
+    with open(os.path.join(folder, 'config.json'), 'w') as file:
+        json.dump(settings, file)
+    return folder
+
+
+def controls_on_solid_tab():
+    return {panel.id: [control.id for control in panel.controls] for panel in support.solid_tab_panels()}
+
+
+def check_where_the_button_goes():
+    """Starts and stops the add-in itself, under another command id, so that a running copy keeps its button."""
+    button_id, own_panel = TAG + '_button', TAG + '_panel'
+    for folder, expected, case in (
+            (support.ADDIN_DIR, 'SelectPanel', 'as shipped'),
+            (addin_with(use_custom_panel=True, panel_id=own_panel, panel_name='TEST'), own_panel, 'with use_custom_panel on')):
+        support.load_addin_package(folder)
+        addin = support.addin_module('STLOrientExport')
+        addin.command.CMD_ID = button_id
+        before = controls_on_solid_tab()
+        addin.run({})
+        pinned = support.panels_pinning(button_id)
+        addin.stop({})
+        check(pinned == [expected], '{}, the button is pinned on the Solid tab in {} (expected {})'.format(
+            case, pinned, expected))
+        check(controls_on_solid_tab() == before, '{}, stopping the add-in leaves the Solid tab as it was'.format(case))
+
+
 def design_state(design):
     """What an export must leave alone."""
     return ([body.revisionId for component in design.allComponents for body in component.bRepBodies],
@@ -224,6 +257,8 @@ def run(context):
         support.build_bracket(without_history)
         without_history.designType = adsk.fusion.DesignTypes.DirectDesignType
         support.attempt(check_faces_lie_down, export, support.Bracket(without_history), 'without history')
+
+        support.attempt(check_where_the_button_goes)
     except Exception:
         check(False, 'test run raised:\n{}'.format(traceback.format_exc()))
     support.report(TAG)

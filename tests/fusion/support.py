@@ -456,13 +456,24 @@ def ask_where_to_save(title, name):
     return 'the Save dialog returned {!r}'.format(dialog.filename if accepted else 'Cancel')
 
 
-def load_addin_package(name='stlorientexport_under_test'):
-    """Imports STLOrientExport/ fresh under its own package name, so a running copy of the add-in
+def solid_tab_panels():
+    """The panels on the design workspace's Solid tab."""
+    workspace = adsk.core.Application.get().userInterface.workspaces.itemById('FusionSolidEnvironment')
+    return workspace.toolbarTabs.itemById('SolidTab').toolbarPanels
+
+
+def panels_pinning(cmd_id):
+    """The ids of the panels on the Solid tab where this command's button is pinned."""
+    return [panel.id for panel in solid_tab_panels() if panel.promotedControls.itemById(cmd_id)]
+
+
+def load_addin_package(folder=ADDIN_DIR, name='stlorientexport_under_test'):
+    """Imports the add-in in folder fresh under its own package name, so a running copy of the add-in
     never shadows the code under test."""
     for key in [k for k in sys.modules if k == name or k.startswith(name + '.')]:
         del sys.modules[key]
     spec = importlib.machinery.ModuleSpec(name, None, is_package=True)
-    spec.submodule_search_locations = [ADDIN_DIR]
+    spec.submodule_search_locations = [folder]
     package = importlib.util.module_from_spec(spec)
     sys.modules[name] = package
     return package

@@ -1,5 +1,5 @@
-# ABOUTME: End-to-end Fusion test for the running STLOrientExport add-in: works the Export Face Down dialog
-# ABOUTME: while a person answers its three Save dialogs, and checks the note, the saved files and one Undo.
+# ABOUTME: End-to-end Fusion test for the running STLOrientExport add-in: finds its button, works the Export Face Down
+# ABOUTME: dialog while a person answers its three Save dialogs, and checks the note, the saved files and one Undo.
 import importlib
 import os
 import sys
@@ -72,6 +72,8 @@ def steps(design, bracket, surface, modules, folder):
     low_3mf = support.export_with_fusion(design, bracket.component, support.output_path(TAG, 'Bracket.3mf'),
                                          adsk.fusion.MeshRefinementSettings.MeshRefinementLow)
 
+    pinned = support.panels_pinning(CMD_ID)
+    check(len(pinned) == 1, 'the button is pinned in one panel on the Solid tab: {}'.format(pinned))
     driver.open(surface.faces.item(0))
     check((yield lambda: driver.is_open), 'Export Face Down opens')
     yield support.pause(1)  # Fusion hands over an earlier selection after the dialog opens.
