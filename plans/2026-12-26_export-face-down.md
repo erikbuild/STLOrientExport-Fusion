@@ -272,7 +272,7 @@ for typed, saved in (('lid.stl', 'lid.stl'), ('lid.STL', 'lid.STL'), ('lid', 'li
   - `turned_3mf(data: bytes, turn: Turn) -> bytes`. The file stays in its own units.
   - `save_turned(source: str, target: str, turn: Turn) -> None`, which picks the format by `source`'s extension
 
-- [ ] **Step 1: Write the failing tests.** `STL`, `THREE_MF` and `INCH_3MF` are the fixtures' bytes. `in_units(unit)` is `THREE_MF` with another `unit`, which makes the part that much larger. `without_vertices(data)` lists the name and content of each file inside a 3MF, in order, with every `<vertex …>` taken out.
+- [x] **Step 1: Write the failing tests.** `STL`, `THREE_MF` and `INCH_3MF` are the fixtures' bytes. `in_units(unit)` is `THREE_MF` with another `unit`, which makes the part that much larger. `without_vertices(data)` lists the name and content of each file inside a 3MF, in order, with every `<vertex …>` taken out.
 
 ```python
 SLOPE = face_down((0, 10 / math.sqrt(325), 15 / math.sqrt(325)), (0, 30, 0))  # lays Block's slope down
@@ -314,13 +314,13 @@ def test_3mf_is_turned_and_nothing_else_changes(self):
   - `test_300_000_triangles_take_seconds`: an STL made by repeating the fixture's facets at least 300,000 times in all is turned in under 5 s.
   - `test_save_writes_an_ordinary_file`: the target holds the turned bytes, and has the same `st_mode` as a file made with plain `open`.
   - `test_failed_save_leaves_the_old_file`: with the old file in a read-only folder, the error is `lid.stl couldn't be saved: Permission denied.` With a damaged source it is the `unexpected_export` copy. Both times the folder still holds only the old file, unchanged.
-- [ ] **Step 2: Run the unit tests.** Expected: an import error for `mesh_files`, and the rest pass.
-- [ ] **Step 3: Implement `mesh_files.py`.**
+- [x] **Step 2: Run the unit tests.** Expected: an import error for `mesh_files`, and the rest pass.
+- [x] **Step 3: Implement `mesh_files.py`.**
   - STL: 84 bytes of header and count, then `struct` `'<3f3f3f3fH'` per triangle. Refuse a length that doesn't match the count. Calling `turned_point` for each corner is fast enough: 0.5 s for 300,000 triangles.
   - 3MF: rewrite the `x`, `y` and `z` numbers of each `<vertex …>` in place with a bytes regular expression, to six decimals, and leave every other byte alone. Read the numbers with `float`, because Fusion writes an exact zero as `0`. Refuse the file if the number of vertices rewritten differs from the number of `<vertex ` in it. Copy the other parts with their own `ZipInfo`. The turn's `lift` is in mm, so divide it by the number of mm in the file's unit: 1, 10, 1000, 25.4 or 304.8.
   - Saving: turn first, write to `target + '.part'`, then `os.replace`. Remove the `.part` on failure. Use plain `open`, because files from `tempfile` are readable only by their owner.
-- [ ] **Step 4: Run the unit tests.** Expected: all pass.
-- [ ] **Step 5: Checkpoint.** Suggested message: `Turn STL and 3MF files without changing anything else in them`.
+- [x] **Step 4: Run the unit tests.** Expected: all pass.
+- [x] **Step 5: Checkpoint.** Suggested message: `Turn STL and 3MF files without changing anything else in them`.
 
 ---
 

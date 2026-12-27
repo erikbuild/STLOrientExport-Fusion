@@ -27,6 +27,13 @@ MODEL = '''<?xml version="1.0" encoding="utf-8"?>
 </resources><build><item objectid="3" /><item objectid="4" /></build></model>'''
 
 
+def three_mf(model):
+    file = io.BytesIO()
+    with zipfile.ZipFile(file, 'w') as archive:
+        archive.writestr('3D/3dmodel.model', model)
+    return file.getvalue()
+
+
 def raised(triangles, height):
     return [tuple((x, y, z + height) for x, y, z in triangle) for triangle in triangles]
 
@@ -54,9 +61,12 @@ class MeshReadingTest(unittest.TestCase):
         self.assertEqual(stl_facets(data), [Facet((0, 0, -1), BASE, 7), Facet((0.5, 0.5, 0.25), SLANT, 9)])
 
     def test_reads_names_colours_and_triangles_from_a_3mf(self):
-        file = io.BytesIO()
-        with zipfile.ZipFile(file, 'w') as archive:
-            archive.writestr('3D/3dmodel.model', MODEL)
-        self.assertEqual(solids_in_3mf(file.getvalue()), [
+        self.assertEqual(solids_in_3mf(three_mf(MODEL)), [
             Solid('Lid', '#C01010FF', [BASE]),
             Solid('Pfosten Ø6', '#1010C0FF', [((1, 0, 0), (0, 1, 0), (-1.5, 0, 0.25))])])
+
+    def test_reads_a_3mf_in_millimetres_whatever_its_unit(self):
+        for unit, length in (('millimeter', 6), ('inch', 152.4)):
+            lid = solids_in_3mf(three_mf(MODEL.replace('"millimeter"', '"{}"'.format(unit))))[0]
+            with self.subTest(unit):
+                self.assertAlmostEqual(lid.triangles[0][1][1], length)

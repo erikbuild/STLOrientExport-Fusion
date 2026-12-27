@@ -10,6 +10,7 @@ STL_HEADER_BYTES = 84
 MODEL_FILE = '3D/3dmodel.model'
 CORE = '{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}'
 MATERIAL = '{http://schemas.microsoft.com/3dmanufacturing/material/2015/02}'
+MILLIMETRES_IN = {'millimeter': 1, 'centimeter': 10, 'meter': 1000, 'inch': 25.4, 'foot': 304.8}
 RESTING_TOLERANCE_MM = 0.001
 
 
@@ -32,14 +33,15 @@ def stl_facets(data):
 
 
 def solids_in_3mf(data):
-    """One Solid per object in a 3MF, in file order, with its coordinates as written."""
+    """One Solid per object in a 3MF, in file order."""
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         model = ElementTree.fromstring(archive.read(MODEL_FILE))
+    unit = MILLIMETRES_IN[model.get('unit')]
     colours = {group.get('id'): [colour.get('color') for colour in group]
                for group in model.iter(MATERIAL + 'colorgroup')}
     solids = []
     for item in model.iter(CORE + 'object'):
-        points = [tuple(float(vertex.get(axis)) for axis in 'xyz') for vertex in item.iter(CORE + 'vertex')]
+        points = [tuple(unit * float(vertex.get(axis)) for axis in 'xyz') for vertex in item.iter(CORE + 'vertex')]
         triangles = [tuple(points[int(triangle.get(corner))] for corner in ('v1', 'v2', 'v3'))
                      for triangle in item.iter(CORE + 'triangle')]
         solids.append(Solid(item.get('name'), colours[item.get('pid')][int(item.get('pindex'))], triangles))
