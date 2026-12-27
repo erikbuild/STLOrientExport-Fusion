@@ -1,0 +1,6 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "scriptType": "python",
+    "description": "Checks how Fusion exports bodies and components, which STLOrientExport relies on."
+}

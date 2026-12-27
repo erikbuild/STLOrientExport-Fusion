@@ -1,0 +1,6 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "scriptType": "python",
+    "description": "Checks that a command can export a part and open the Save dialog without changing the design. Saves nothing."
+}
