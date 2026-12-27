@@ -169,3 +169,32 @@ check(controls_on_solid_tab() == before, '{}, stopping the add-in leaves the Sol
   - Text Commands shows no errors.
 
 **To go back:** link the repositories again with `ln -s` and move the old `Construct` folder back.
+
+## Task 10: A button shows in one panel only
+
+Erik after the restart: "Voron Construct shows in both INSERT and my custom panel, it should be either or." Insert Seats, FusionTidy and Export Face Down were doubled too, in CREATE, INSPECT and SELECT.
+
+**Cause:** Fusion remembers the pinned commands for each panel (`ToolbarCustomizationXMLString` in its options, synced through the account). `deleteMe()` on a button leaves its pin there, only `isPromoted = False` removes it. When the option moves a button into ERIKBUILD, the pin in its usual panel stays, and Fusion draws the button in both from its next start on. The API doesn't report such a pin, so the checks in task 9 missed it. `Toolkit.cmdToolbar` prints the toolbar as drawn, `Options.Get ToolbarCustomizationXMLString` the remembered pins.
+
+**Fix:** At its start, an add-in whose button isn't in its usual panel removes the pin left there. Not when it stops, because Fusion saves its options before it stops the add-ins. The other direction needs nothing: Fusion forgets a pin in ERIKBUILD when another add-in pins a button there.
+
+```python
+def remove_leftover_pin(panel_id, definition):
+    """Unpins the command in a panel that doesn't hold its button. Fusion remembers the pins of each panel, and would
+    show the button there as well."""
+    panel = design_panel(panel_id)
+    if panel:
+        control = panel.controls.itemById(definition.id) or panel.controls.addCommand(definition)
+        control.isPromoted = False
+        control.deleteMe()
+```
+
+- [ ] In SolidInserts, FusionTidy, Counterbore Bridging, Voron Construct, Export Face Down and the Documentation Toolkit, on a branch each:
+  - The in-Fusion check starts the add-in as shipped, then with the panel on, and expects Fusion to remember the button's pin in the panel that holds it and nowhere else. It fails first.
+  - Add the function and call it when `panel.id != PANEL_ID`. The check passes, and so do the other suites.
+  - The check takes the pins of its test button away again.
+- [ ] Ultimate Backup stays as it is: its usual place is a group of its own, which doesn't exist while the panel is on.
+- [ ] Raise the versions: SolidInserts 1.0.1, FusionTidy 1.1.1, Counterbore Bridging 0.1-erikbuild.2, Voron Construct 0.5.17-erikbuild.2, Export Face Down 1.0.2, Documentation Toolkit 1.0.1. Build the zips.
+- [ ] Install these zips in Erik's Fusion while the old pins are still there. Erik restarts Fusion once more, and the four doubles are gone from the toolbar as drawn.
+- [ ] Remove from Erik's Fusion what the add-ins can't know about: Export Face Down's pin in UTILITIES › MAKE from before its first release, the pins of the test buttons, and the six entries into `~/Code` that Fusion kept in `JSLoadedScriptsinfo` (only while Fusion is closed).
+- [ ] After Erik's OK: merge, tag, push and publish exactly these zips.
