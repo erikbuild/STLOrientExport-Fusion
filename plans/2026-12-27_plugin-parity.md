@@ -197,4 +197,35 @@ def remove_leftover_pin(panel_id, definition):
 - [x] Raise the versions: SolidInserts 1.0.1, FusionTidy 1.1.1, Counterbore Bridging 0.1-erikbuild.2, Voron Construct 0.5.17-erikbuild.2, Export Face Down 1.0.2, Documentation Toolkit 1.0.1. Build the zips.
 - [x] Install these zips in Erik's Fusion while the old pins are still there. Erik restarts Fusion once more, and the four doubles are gone from the toolbar as drawn.
 - [x] Remove from Erik's Fusion what the add-ins can't know about: Export Face Down's pin in UTILITIES › MAKE from before its first release, the pins of the test buttons, and the six entries into `~/Code` that Fusion kept in `JSLoadedScriptsinfo` (only while Fusion is closed).
-- [ ] After Erik's OK: merge, tag, push and publish exactly these zips.
+- [ ] After Erik's OK: merge, tag, push and publish. Erik gave it on 2026-12-27, together with task 11, which goes into the same releases.
+
+## Task 11: A button unpinned by hand stays unpinned
+
+After the fix Erik unpinned four of the buttons by hand. All seven add-ins pin their buttons each time they start, so those would be back at the next start. Asked whether a button they unpin should stay unpinned, in all seven plugins and in the same releases, Erik said yes. An update may pin it again once.
+
+**How:** When an add-in stops, it reads `isPromoted` of its button. If the button is unpinned, the add-in leaves an empty file in its folder, `<command id>.unpinned`. If it's pinned, that file goes away. At its start the add-in pins the button unless the file is there. So most people never get such a file, and there is nothing in it to go wrong. `isPromotedByDefault` stays on, so that resetting the toolbar in Fusion pins the button again.
+
+```python
+def unpinned_marker(cmd_id):
+    """The file that exists while the user has this button unpinned."""
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), cmd_id + '.unpinned')
+
+
+def remember_pin(control):
+    """Keeps for the next start whether the user has the button pinned."""
+    marker = unpinned_marker(control.id)
+    if not control.isPromoted:
+        open(marker, 'w').close()
+    elif os.path.exists(marker):
+        os.remove(marker)
+```
+
+**Measured before writing it:** `isPromoted` reports what someone did by hand in the toolbar. It reads the same in Design, Manufacture and Render, and after the last design is closed. Whether it still does while Fusion quits is checked with a real quit, because a wrong "unpinned" there would take every button off the toolbar.
+
+- [ ] In all seven, the in-Fusion check starts a copy of the add-in, unpins the test button, stops and starts the add-in, and expects the button in its panel but not pinned. Then it pins the button and expects it pinned after the next start. It fails first.
+- [ ] Add the two functions, call `remember_pin` before the button is deleted in `stop()`, and pin the button only if there is no file. Put `*.unpinned` into `.gitignore`. The checks and all other suites pass.
+- [ ] Ultimate Backup becomes 1.3.1, with its changelog, `make test`, `make preflight` and the Codex review that repository asks for. The other versions stay as raised in task 10, because they aren't published yet.
+- [ ] Build the zips and install them in Erik's Fusion. The four buttons Erik unpinned get their files, because the running add-ins can't write them yet.
+- [ ] Quit Fusion and start it: the four are unpinned, the other eight pinned. Unpin another one in the toolbar, quit and start: it's unpinned. Pin it in the toolbar, quit and start: it's pinned.
+- [ ] Do the check after the restart from task 9.
+- [ ] Publish the seven releases, and compare each download with its zip.
