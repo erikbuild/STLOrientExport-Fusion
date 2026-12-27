@@ -8,17 +8,21 @@ Fusion exports a part in the position it was modelled in, which often isn't the 
 
 ## Install
 
-1. Download or clone this repository.
-2. Copy the `STLOrientExport` folder into the Fusion add-ins folder for your system, or link it from **Utilities › Add-Ins › Scripts and Add-Ins** with the **+** button. Keep `STLOrientExport.py` and `STLOrientExport.manifest` together in that folder.
+1. [Download STLOrientExport-1.0.0.zip](https://github.com/erikbuild/STLOrientExport-Fusion/releases/download/v1.0.0/STLOrientExport-1.0.0.zip) and unzip it.
+2. Copy the `STLOrientExport` folder from it into Fusion's add-ins folder. Copy the folder itself, not just the files in it.
 
    | OS | Add-ins folder |
    | --- | --- |
    | macOS | `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/` |
    | Windows | `%AppData%\Autodesk\Autodesk Fusion 360\API\AddIns\` |
 
-3. In **Utilities › Add-Ins**, select **STLOrientExport** and click **Run**. The add-in starts with Fusion from then on. **Export Face Down** appears in the **Select** panel on the **Solid** tab. Fusion shows the same panel on most of the other design tabs, so the button is there too.
+3. In Fusion, open **Utilities › Add-Ins** or press **Shift+S**. Find **STLOrientExport** in the list and turn on its **Run** switch. **Run on Startup** is already ticked, so the add-in starts with Fusion from then on.
+
+**Export Face Down** is now in the **Select** panel on the **Solid** tab. Fusion shows the same panel on most of the other design tabs, so the button is there too.
 
 To put the button in its own toolbar panel instead, **ERIKBUILD** on the **Solid** tab, set `use_custom_panel` to `true` in `STLOrientExport/config.json` and restart the add-in.
+
+To run the add-in from a clone of this repository, link the clone's `STLOrientExport` folder with the **+** button in **Utilities › Add-Ins** instead of copying it.
 
 ## Use
 

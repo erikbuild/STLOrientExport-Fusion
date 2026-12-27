@@ -1,0 +1,42 @@
+STLOrientExport for Autodesk Fusion
+===================================
+
+This add-in puts an Export Face Down button in Fusion. Pick the flat face a
+part should be printed on, and it saves an STL or 3MF that already lies on
+that face.
+
+
+To install it
+-------------
+
+1. Copy the STLOrientExport folder from this download into Fusion's add-ins
+   folder. Copy the folder itself, not just the files in it.
+
+   macOS:    ~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/
+             In the Finder, choose Go > Go to Folder and paste that path.
+
+   Windows:  %AppData%\Autodesk\Autodesk Fusion 360\API\AddIns\
+             Paste that path into the address bar of File Explorer.
+
+2. In Fusion, press Shift+S, or click Add-Ins on the Utilities tab. The
+   Scripts and Add-Ins window opens.
+
+3. Find STLOrientExport in the list and turn on its Run switch. Run on Startup
+   is already ticked, so the add-in starts with Fusion from then on.
+
+Export Face Down is now in the Select panel, near the right end of the Solid
+tab.
+
+
+To remove it
+------------
+
+Turn off its Run switch and delete the STLOrientExport folder from the add-ins
+folder.
+
+
+How to use it, and what it can't do:
+https://github.com/erikbuild/STLOrientExport-Fusion
+
+Copyright (C) 2026 Erik Reynolds. Licensed under the GNU General Public
+License, version 3. See the LICENSE file.
