@@ -1,0 +1,114 @@
+# STLOrientExport
+
+**Status:** approved by Erik on 2026-12-26, including the guesses under To confirm. Items marked † were Claude's choices.
+
+## Purpose
+
+Fusion exports a part in whatever position it was modelled in, and its export has no way to choose which side goes on the print bed. In the Prusawire repo, 20 of the 24 3MFs and 67 of the 189 STLs that Fusion wrote don't rest on Z=0.
+
+This add-in puts a button in Fusion's ribbon. Click it, pick the face the part should be printed on, and save an STL or 3MF that is already lying on that face.
+
+## What Erik asked for
+
+- An add-in like the existing ones, with a button in the ribbon.
+- It exports an STL or a 3MF.
+- You pick a face, and that face becomes the bottom of the file, at Z=0.
+
+## How it works
+
+1. Click **Export Face Down** †. If a face is already selected, it is used.
+2. Pick a flat face on a solid body. Curved faces can't be picked.
+3. Check the settings and click **Export**.
+4. Choose where to save. The Save dialog suggests a file name. The file is written and nothing else pops up †.
+
+```
+┌─ EXPORT FACE DOWN ───────────────────────────┐
+│  Bottom face     1 selected                  │
+│  Include         This body                ▾  │
+│  Format          STL                      ▾  │
+│  Refinement      High                     ▾  │
+│                                              │
+│  3.00 mm of this part is below the face      │
+│  you picked, so it won't rest on that face.  │
+│                                              │
+│                       [ Export ]  [ Cancel ] │
+└──────────────────────────────────────────────┘
+```
+
+The message at the bottom only appears when something is below the picked face.
+
+## Requirements
+
+1. In the saved file, the picked face points down and lies at Z=0, to within 0.001 mm.
+2. The part is only turned and moved, never scaled or mirrored. STLs are in millimetres, whatever units the design uses.
+3. The design isn't changed: no timeline entry, nothing to undo, and no unsaved-changes mark.
+4. Every copy of a component gives the same file, however that copy is placed in the assembly.
+5. It works in designs with and without history, and on linked components.
+6. A 3MF keeps the body names and colours Fusion writes, and separate bodies stay separate.
+7. Cancelling either dialog, or starting another command, saves nothing.
+8. If an export fails, a message says why, and any file already in that place is left as it was.
+
+## Design
+
+| | Choice | Why |
+|---|---|---|
+| Turning † | The smallest turn that points the face down, measured in the part's own component. A face that already points down isn't turned. One that points straight up is flipped around X. | Parts modelled square to the axes stay square to the bed. |
+| X and Y † | Left as they are after the turn, not centred. | PrusaSlicer 3 centres each part it loads. When it combines several STLs into one multi-colour object, it uses the positions in the files, so centring each file would pull the pieces apart. |
+| Include † | **This body**, or **Whole component** with everything visible in it. For a body at the top level, that is the whole design. Starts on This body. | Two of the Fusion 3MFs in Prusawire hold several bodies: the TFT50 cover has 11 and the MMU LCD cover has 12. |
+| Format † | Starts on STL, always binary. | 198 of the 224 STL and 3MF files in Prusawire are STLs. |
+| Refinement † | Fusion's own High, Medium and Low. Starts on High. | Most Fusion STLs in Prusawire have the 10° facets that High gives. |
+| File name † | The body's name. If that is still a default like `Body1`, the component's name. For a body at the top level, the design's name without its version number. A whole component uses the component's name. | In 20 of the 24 Fusion 3MFs in Prusawire, every body still has a default name. |
+| Something below the picked face † | The dialog says how far down it goes. Export still works. | PrusaSlicer 3 stands a part on its lowest point, so the part won't rest on the picked face. |
+| Turning a 3MF † | The turn goes into the coordinates themselves. The preview picture inside the file still shows the part as modelled. | A slicer's "reset rotation" can't undo it. |
+| Remembered settings † | Include, format, refinement and folder stay as last used until Fusion closes. | Exporting several parts in a row. |
+| Button location † | The ERIKBUILD panel on the Solid tab, set in `config.json`. With that turned off, Utilities › Make, beside 3D Print. | The same switch as FusionTidy and CounterboreBridging. |
+| Starts with Fusion † | Yes. | The same as SolidInserts. |
+
+## Approaches
+
+**Picked †: Fusion writes the file and the add-in turns it.** Fusion exports to a temporary file, the add-in turns the coordinates in it, and the result is saved where you chose. The triangles, names and colours are the ones Fusion's own export gives, and the design is never touched. Two existing add-ins, [fusion-exporter](https://github.com/Smengerl/fusion-exporter) and [FusionHeadless](https://github.com/Zergie/FusionHeadless), turn STLs this way. Neither turns 3MFs.
+
+Also considered:
+
+- **The add-in builds the file itself** from the triangles Fusion's API provides. There is no temporary file, but the add-in would need its own STL and 3MF writers. It would also have to match Fusion's refinement, join the triangles into a closed mesh and add the colours back.
+- **Turn a copy inside the design,** export the copy and delete it. Fusion does all the file work, but this breaks requirement 3 and leaves a mess in the design if anything fails halfway.
+
+## Constraints
+
+- It uses only what comes with Fusion's Python 3.14. There is no numpy and nothing to install.
+- Turning, file handling and naming don't use Fusion's API, so they can be tested outside Fusion.
+- It has the same layout as SolidInserts: the add-in in its own `STLOrientExport` folder, with tests and plans beside it, a README and icons.
+- Windows and macOS.
+
+## Not included
+
+- Several parts in one run, or remembering each part's face for the next export.
+- Centring, arranging or rotating a part on the bed beyond laying it on its face.
+- Surface bodies and mesh bodies.
+- ASCII STL, OBJ, and custom refinement numbers.
+- Opening the file in a slicer.
+
+## How it is checked
+
+**In Fusion, before building the rest.** The design depends on these:
+
+1. A body in a component that has been moved and rotated exports in the component's own coordinates, as STL and as 3MF. FusionHeadless relies on this for STL.
+2. What a whole component exports: which coordinates it uses, whether hidden bodies are left out, and whether subcomponents are included.
+3. Fusion's 3MFs hold plain coordinates in millimetres with no separate placement. All 27 Fusion 3MFs in the Prusawire and Positron repos are like that. Inch designs and components with subcomponents still need checking.
+4. Exporting leaves no unsaved-changes mark and nothing to undo.
+
+**Automated tests.** Erik runs the ones in Fusion, as with SolidInserts.
+
+- **Unit tests,** outside Fusion: the turn for faces that point down, up, sideways and at an angle; turning real STLs and 3MFs written by Fusion; file names; messages.
+- **Integration test,** in Fusion: builds parts, exports them with the add-in's code, reads the files back and checks requirements 1 to 6. The parts include a moved and rotated component, a slanted face, a recessed face, a component with several bodies, an inch design and a design without history.
+- **End-to-end test,** in Fusion: opens the real command with a face selected, presses Export and checks the saved file. Erik presses Save, because a script can't operate the system's Save dialog.
+
+**By hand:** open one STL and one 3MF in PrusaSlicer and check that the picked face is on the bed.
+
+## To confirm
+
+1. **Is one part at a time enough?** The guess is yes. Re-exporting a whole project in one click would mean storing each part's bottom face in the design, which is a larger and different tool. fusion-exporter already does that for STLs.
+2. **Should X and Y be centred?** The guess is no. 87 of the STLs in Voron Design's Cascade repo were written by a tool called "STL Orient and Export", and all 87 are centred. No published copy of that tool turned up. If the aim is to match it, centring is a small change.
+3. **Is Whole component worth having?** Without it there is one less setting, but parts like the MMU LCD cover would still go through Fusion's own export.
+4. **Names.** The button is Export Face Down. The add-in is STLOrientExport, after this folder.
+5. **Licence,** if it is published: MIT with Commons Clause, as in FusionTidy.
