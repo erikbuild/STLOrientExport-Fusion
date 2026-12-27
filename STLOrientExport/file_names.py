@@ -4,7 +4,6 @@ import os
 import re
 
 DEFAULT_BODY_NAME = re.compile(r'Body\d+( \(\d+\))?')  # Body1, and Body1 (1) for a copy of it
-VERSION = re.compile(r' v\d+$')
 NOT_IN_FILE_NAMES = re.compile(r'[\\/:*?"<>|]')
 
 
@@ -14,11 +13,6 @@ def part_name(body_name, container_name):
     if body_name is None or DEFAULT_BODY_NAME.fullmatch(body_name):
         return container_name
     return body_name
-
-
-def without_version(design_name):
-    """A saved design's name as shown in the Data Panel: Fusion adds its version to it."""
-    return VERSION.sub('', design_name)
 
 
 def safe_file_name(name):

@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from STLOrientExport.file_names import confirmed_path, part_name, safe_file_name, with_extension, without_version
+from STLOrientExport.file_names import confirmed_path, part_name, safe_file_name, with_extension
 
 
 class FileNamesTest(unittest.TestCase):
@@ -17,10 +17,6 @@ class FileNamesTest(unittest.TestCase):
         self.assertEqual(part_name('Lid', 'Cover'), 'Lid')
         self.assertEqual(part_name('Bodywork 2', 'Cover'), 'Bodywork 2')
         self.assertEqual(part_name('Body2 lid', 'Cover'), 'Body2 lid')
-
-    def test_design_name_loses_only_its_version_number(self):
-        self.assertEqual(without_version('Bracket v12'), 'Bracket')
-        self.assertEqual(without_version('Adapter v2 v7'), 'Adapter v2')
 
     def test_characters_a_file_name_cannot_hold_are_replaced(self):
         self.assertEqual(safe_file_name('M3 x 10/12'), 'M3 x 10_12')

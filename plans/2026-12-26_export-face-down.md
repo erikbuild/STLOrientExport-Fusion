@@ -338,7 +338,7 @@ def test_3mf_is_turned_and_nothing_else_changes(self):
   - `depth_below(face, whole_component: bool) -> float`, in mm, 0.0 when nothing is below
   - `export_face_down(face, whole_component: bool, extension: str, refinement: int, target: str) -> None`, which raises `ExportError`
 
-- [ ] **Step 1: Write the integration test.** It runs the first check in three designs: with history, in inches, and without history.
+- [x] **Step 1: Write the integration test.** It runs the first check in three designs: with history, in inches, and without history.
   - Each of the five faces, picked through `second`, as STL and as 3MF: `resting_area` equals the face's area to 0.1%, the lowest Z equals minus the depth in the test part's table to 0.001 mm, and the volume is 4,800 mm³ to 0.1%.
   - `depth_below` matches both depth columns of that table to 0.01 mm.
   - `slope` through `first` and through `second` gives the same triangles to 0.0001 mm.
@@ -349,14 +349,14 @@ def test_3mf_is_turned_and_nothing_else_changes(self):
   - A target in a folder that doesn't exist raises `ExportError`.
   - A linked part, in the design that is open when the test starts: the largest flat face that doesn't point down yet, on a visible solid body whose component belongs to another design. For This body and Whole component, as STL and as 3MF, at least 99% of the face's area rests on Z=0, because its curved edges become straight ones, and `depth_below` is within 0.5 mm of the lowest Z, because flat triangles stop short of a curved underside. This body has the body's own volume to 2%. The name suggested for the whole component is its design's name in the Data Panel, or the component's own name if it isn't that design's root. The open design stays unmodified. With no linked part open, the check fails and says what to open.
   - After all of this, each body's `revisionId`, each occurrence's `transform2` and the timeline count are what they were.
-- [ ] **Step 2: [FUSION — Erik runs].** Expected: FAIL, no module named `export`.
-- [ ] **Step 3: Implement `export.py`.**
+- [x] **Step 2: [FUSION — Erik runs].** Expected: FAIL, no module named `export`.
+- [x] **Step 3: Implement `export.py`.**
   - Work out the turn from the component's own face, `face.nativeObject or face`, with the normal read as in SolidInserts' `normal_at`. Export that face's body, or the body's `parentComponent`.
   - Export into a `tempfile.TemporaryDirectory`. Set `sendToPrintUtility` to False for both formats, and `unitType` to millimetres for STL. If `execute` returns False, raise `export_failed`.
   - `depth_below` uses the box from finding 4 around the picked body. For a whole component it takes the largest value over the visible bodies of the picked occurrence and everything inside it, or of the whole design for a top-level body. Fusion can give −0.0, so finish with `max(0.0, …)`.
   - The container's name is the component's. If the component is its own design's root (a top-level body or a linked component), it is the document's name.
 - [ ] **Step 4: [FUSION — Erik runs],** with a saved design open that has a linked component. Any will do: save a new design, choose **Insert into Current Design** on another one in the Data Panel, and save again. Expected: `0 failed`. This can wait for Task 6 Step 4, so that Erik needs only one session. Run the unit tests again. Expected: all pass.
-- [ ] **Step 5: Checkpoint.** Suggested message: `Export the picked face down from Fusion`.
+- [x] **Step 5: Checkpoint.** Suggested message: `Export the picked face down from Fusion`.
 
 ---
 

@@ -268,7 +268,7 @@ def build_bracket(design):
 
 
 def export_with_fusion(design, geometry, path, refinement=adsk.fusion.MeshRefinementSettings.MeshRefinementHigh):
-    """Fusion's own export of geometry to path, in millimetres. Returns the file's bytes."""
+    """Fusion's own export of geometry to path, with STLs in millimetres. Returns the file's bytes."""
     manager = design.exportManager
     if path.endswith('.stl'):
         options = manager.createSTLExportOptions(geometry, path)
