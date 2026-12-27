@@ -212,18 +212,23 @@ def unpinned_marker(cmd_id):
 
 
 def remember_pin(control):
-    """Keeps for the next start whether the user has the button pinned."""
+    """Keeps for the next start whether the user has the button pinned, if this folder can be written."""
     marker = unpinned_marker(control.id)
-    if not control.isPromoted:
-        open(marker, 'w').close()
-    elif os.path.exists(marker):
-        os.remove(marker)
+    try:
+        if control.isPromoted:
+            os.remove(marker)
+        else:
+            open(marker, 'w').close()
+    except OSError:
+        pass
 ```
 
-**Measured before writing it:** `isPromoted` reports what someone did by hand in the toolbar. It reads the same in Design, Manufacture and Render, and after the last design is closed. Whether it still does while Fusion quits is checked with a real quit, because a wrong "unpinned" there would take every button off the toolbar.
+**Measured before writing it:** `isPromoted` reports what someone did by hand in the toolbar. It reads the same in Design, Manufacture and Render, and after the last design is closed. It also does while Fusion quits, which I checked with a real quit, because a wrong "unpinned" there would take every button off the toolbar. While Fusion starts, it leaves the pins alone until all add-ins have started, so an unpinned button stays unpinned even if its add-in comes first.
 
-- [ ] In all seven, the in-Fusion check starts a copy of the add-in, unpins the test button, stops and starts the add-in, and expects the button in its panel but not pinned. Then it pins the button and expects it pinned after the next start. It fails first.
-- [ ] Add the two functions, call `remember_pin` before the button is deleted in `stop()`, and pin the button only if there is no file. Put `*.unpinned` into `.gitignore`. The checks and all other suites pass.
+**Fusion's own rule:** In a panel whose buttons have icons, Fusion always keeps at least one of them pinned. After the last one is unpinned, it pins the panel's first button. So the checks unpin the test button beside another pinned one, and Ultimate Backup's button can only be unpinned in the ERIKBUILD panel, because it's alone in its own group.
+
+- [x] In all seven, the in-Fusion check starts a copy of the add-in, unpins the test button, stops and starts the add-in, and expects the button in its panel but not pinned. Then it pins the button and expects it pinned after the next start. It fails first.
+- [x] Add the two functions, call `remember_pin` before the button is deleted in `stop()`, and pin the button only if there is no file. Put `*.unpinned` into `.gitignore`. The checks and all other suites pass.
 - [ ] Ultimate Backup becomes 1.3.1, with its changelog, `make test`, `make preflight` and the Codex review that repository asks for. The other versions stay as raised in task 10, because they aren't published yet.
 - [ ] Build the zips and install them in Erik's Fusion. The four buttons Erik unpinned get their files, because the running add-ins can't write them yet.
 - [ ] Quit Fusion and start it: the four are unpinned, the other eight pinned. Unpin another one in the toolbar, quit and start: it's unpinned. Pin it in the toolbar, quit and start: it's pinned.

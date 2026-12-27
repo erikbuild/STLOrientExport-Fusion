@@ -62,6 +62,7 @@ The message at the bottom only appears when something is below the picked face.
 | Turning a 3MF † | The turn goes into the coordinates themselves. The preview picture inside the file still shows the part as modelled. | A slicer's "reset rotation" can't undo it. |
 | Remembered settings † | Include, format, refinement and folder stay as last used until Fusion closes. | Exporting several parts in a row. |
 | Button location | A pinned large icon in the Select panel on the Solid tab. Fusion shows the same panel on most of the other design tabs. With `use_custom_panel` turned on in `config.json`, the ERIKBUILD panel on the Solid tab instead. | Erik's choice on 2026-12-27. The switch is the one FusionTidy and CounterboreBridging have, but off by default. |
+| Unpinned button | A button unpinned by hand stays unpinned when Fusion restarts. An update may pin it again. | Erik's choice on 2026-12-27. |
 | Starts with Fusion † | Yes. | The same as SolidInserts. |
 
 ## Approaches

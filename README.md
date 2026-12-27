@@ -24,6 +24,8 @@ Fusion exports a part in the position it was modelled in, which often isn't the 
 
 To put the button in its own toolbar panel instead, **ERIKBUILD** on the **Solid** tab, set `use_custom_panel` to `true` in `STLOrientExport/config.json` and restart the add-in. An update replaces that file, so set it again afterwards.
 
+If you unpin the button in the toolbar, it stays unpinned when Fusion restarts. An update may pin it again.
+
 To run the add-in from a clone of this repository, link the clone's `STLOrientExport` folder with the **+** button in **Utilities › Add-Ins** instead of copying it.
 
 ## Use

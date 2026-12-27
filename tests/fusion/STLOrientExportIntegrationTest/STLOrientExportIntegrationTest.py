@@ -1,5 +1,6 @@
 # ABOUTME: In-Fusion integration test for STLOrientExport: builds the test part, exports it with the add-in code,
 # ABOUTME: reads the saved files back, checks where the add-in puts its button, and logs PASS/FAIL lines.
+import contextlib
 import importlib
 import json
 import os
@@ -202,15 +203,61 @@ def controls_on_solid_tab():
     return {panel.id: [control.id for control in panel.controls] for panel in support.solid_tab_panels()}
 
 
+def addin_in(folder, button_id):
+    """The add-in in folder, imported fresh and with another command id, so that a running copy keeps its button."""
+    support.load_addin_package(folder)
+    addin = support.addin_module('STLOrientExport')
+    addin.command.CMD_ID = button_id
+    return addin
+
+
+@contextlib.contextmanager
+def panel_with_another_button(panel_id):
+    """The test's own panel, with another pinned button in it. Fusion always keeps one button pinned in a panel, so the
+    test button can only be unpinned beside another one."""
+    ui = adsk.core.Application.get().userInterface
+    definition = ui.commandDefinitions.addButtonDefinition(panel_id + '_neighbor', 'Neighbor', '')
+    tab = ui.workspaces.itemById('FusionSolidEnvironment').toolbarTabs.itemById('SolidTab')
+    panel = tab.toolbarPanels.add(panel_id, 'TEST')
+    neighbor = panel.controls.addCommand(definition)
+    neighbor.isPromoted = True
+    try:
+        yield panel
+    finally:
+        neighbor.isPromoted = False  # It has no icon, so Fusion lets it be and forgets the panel's pins.
+        support.let_fusion_take_note()
+        neighbor.deleteMe()
+        panel.deleteMe()
+        definition.deleteMe()
+
+
+def check_pin_is_kept(folder, button_id, panel_id):
+    """Unpins the button as someone does by hand in the toolbar, pins it again, and looks for it after the next start
+    each time."""
+    with panel_with_another_button(panel_id) as panel:
+        for pinned in (False, True, False):
+            addin = addin_in(folder, button_id)
+            addin.run({})
+            panel.controls.itemById(button_id).isPromoted = pinned
+            addin.stop({})
+            addin = addin_in(folder, button_id)
+            addin.run({})
+            remembered = support.panels_remembering_pin(button_id)
+            placed = panel.controls.itemById(button_id) is not None
+            addin.stop({})
+            check(placed and remembered == ([panel_id] if pinned else []),
+                  '{} by hand, the button is in its panel ({}) and pinned in {} after the next start'.format(
+                      'pinned' if pinned else 'unpinned', placed, remembered))
+
+
 def check_where_the_button_goes():
-    """Starts and stops the add-in itself, under another command id, so that a running copy keeps its button."""
+    """Starts and stops the add-in itself."""
     button_id, own_panel = TAG + '_button', TAG + '_panel'
+    own = addin_with(use_custom_panel=True, panel_id=own_panel, panel_name='TEST')
     for folder, expected, case in (
             (support.ADDIN_DIR, 'SelectPanel', 'as shipped'),
-            (addin_with(use_custom_panel=True, panel_id=own_panel, panel_name='TEST'), own_panel, 'with use_custom_panel on')):
-        support.load_addin_package(folder)
-        addin = support.addin_module('STLOrientExport')
-        addin.command.CMD_ID = button_id
+            (own, own_panel, 'with use_custom_panel on')):
+        addin = addin_in(folder, button_id)
         before = controls_on_solid_tab()
         addin.run({})
         pinned, remembered = support.panels_pinning(button_id), support.panels_remembering_pin(button_id)
@@ -220,6 +267,7 @@ def check_where_the_button_goes():
         check(remembered == [expected], '{}, Fusion remembers the pin in {} (expected {})'.format(
             case, remembered, expected))
         check(controls_on_solid_tab() == before, '{}, stopping the add-in leaves the Solid tab as it was'.format(case))
+    check_pin_is_kept(own, button_id, own_panel)
 
 
 def design_state(design):
