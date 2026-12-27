@@ -58,63 +58,63 @@ check(controls_on_solid_tab() == before, '{}, stopping the add-in leaves the Sol
 
 ## Task 1: Start clean
 
-- [ ] Commit the pending README edit in FusionTidy (`wip/readme-clone-folder`) and in CounterboreBridging (`wip/readme-folder-name`), and branch from there.
-- [ ] Clone VoronConstruct, UltimateBackupForFusion and FusionDocumentationToolkit into `~/Code`.
+- [x] Commit the pending README edit in FusionTidy (`wip/readme-clone-folder`) and in CounterboreBridging (`wip/readme-folder-name`), and branch from there.
+- [x] Clone VoronConstruct, UltimateBackupForFusion and FusionDocumentationToolkit into `~/Code`.
 
 ## Task 2: SolidInserts 1.0.0
 
 **Files:** `SolidInserts/SolidInserts.py`, `tests/fusion/support.py`, `tests/fusion/SolidInsertsIntegrationTest/SolidInsertsIntegrationTest.py`, `README.md`, `INSTALL.txt` (new)
 
-- [ ] Add the button check to the integration test, expecting `SolidCreatePanel`. Run it in Fusion. Expected: PASS, because the lookup happens to work today. The check guards the next step.
-- [ ] Use `design_panel` in `run()` and `stop()`. Restart the add-in once. Expected: the integration test and the end-to-end test report `0 failed`.
-- [ ] Rewrite Install in the README after the one in this repository, and write `INSTALL.txt`.
+- [x] Add the button check to the integration test, expecting `SolidCreatePanel`. Run it in Fusion. Expected: PASS, because the lookup happens to work today. The check guards the next step.
+- [x] Use `design_panel` in `run()` and `stop()`. Restart the add-in once. Expected: the integration test and the end-to-end test report `0 failed`.
+- [x] Rewrite Install in the README after the one in this repository, and write `INSTALL.txt`.
 
 ## Task 3: FusionTidy 1.1.0
 
 **Files:** `erikbuild-FusionTidy.py`, `config.json`, `erikbuild-FusionTidy.manifest`, `tests/fusion/FusionTidyButtonTest/` (new), `README.md`, `INSTALL.txt` (new)
 
-- [ ] Write the button check, expecting `InspectPanel`. Run it. Expected: FAIL, the button is in `CustomPlugins_Panel`.
-- [ ] Set `use_custom_panel` to `false`. Run it and note here which panel the old lookup finds.
-- [ ] Use `design_panel` in `run()` and `stop()`, and change the fall-back names. Expected: PASS.
-- [ ] Correct the README's Install and Configuration sections, whose example and table name two panels, neither of them ERIKBUILD. Set the manifest to 1.1.0, which the README already says. Write `INSTALL.txt`.
+- [x] Write the button check, expecting `InspectPanel`. Run it. Expected: FAIL, the button is in `CustomPlugins_Panel`.
+- [x] Set `use_custom_panel` to `false`. Run it and note here which panel the old lookup finds. It found the right one, Inspect.
+- [x] Use `design_panel` in `run()` and `stop()`, and change the fall-back names. Expected: PASS.
+- [x] Correct the README's Install and Configuration sections, whose example and table name two panels, neither of them ERIKBUILD. Set the manifest to 1.1.0, which the README already says. Write `INSTALL.txt`.
 
 ## Task 4: CounterboreBridging 0.1-erikbuild.1
 
 **Files:** `commands/counterboreBridgingDialog/entry.py`, `config.json`, `erikbuild-CounterboreBridging.manifest`, `tests/fusion/CounterboreBridgingButtonTest/` (new), `README.md`, `README_zh.md`, `INSTALL.txt` (new)
 
-- [ ] Write the button check, expecting `SolidModifyPanel`, with one check more: as shipped, the button comes right after `FusionMoveCommand`. Run it. Expected: FAIL, the button is in `CustomPlugins_Panel`.
-- [ ] Set `use_custom_panel` to `false`. Expected: still FAIL, the button is at the end of Modify.
-- [ ] Pass `COMMAND_BESIDE_ID, False` to `addCommand` in Fusion's own panel, look the panel up in the design workspace in `stop()`, and change the fall-back names. Expected: PASS.
-- [ ] Update Install in both READMEs, describe the option in the English one, and credit Finn Weithoff's original. Set the manifest's version and write `INSTALL.txt`.
+- [x] Write the button check, expecting `SolidModifyPanel`, with one check more: as shipped, the button comes right after `FusionMoveCommand`. Run it. Expected: FAIL, the button is in `CustomPlugins_Panel`.
+- [x] Set `use_custom_panel` to `false`. Expected: still FAIL, the button is at the end of Modify.
+- [x] Pass `COMMAND_BESIDE_ID, False` to `addCommand` in Fusion's own panel, look the panel up in the design workspace in `stop()`, and change the fall-back names. Expected: PASS.
+- [x] Update Install in both READMEs, describe the option in the English one, and credit Finn Weithoff's original. Set the manifest's version and write `INSTALL.txt`.
 
 ## Task 5: VoronConstruct 0.5.17-erikbuild.1
 
 **Files:** `config.json` → `plugin/config.json`, `plugin/config.py`, `plugin/commands/showConstruct/entry.py`, `plugin/Construct.manifest`, `tests/fusion/VoronConstructButtonTest/` (new), `README.md`, `INSTALL.txt` (new)
 
-- [ ] Write the button check, expecting `InsertPanel` as shipped. It works on a temporary copy of `plugin/` with its libraries in `lib/`, and drives `commands/showConstruct/entry.py`. Run it. Expected: the copy that asks for its own panel FAILs, because its `config.json` isn't read.
-- [ ] Move `config.json` into `plugin/`, read it from the add-in's folder, name the panel ERIKBUILD, and look panels up in the design workspace in `stop()` and `delete_custom_panel_if_empty()`. Expected: PASS.
-- [ ] Point the README's Install at the fork's release, describe the option, and credit MapleLeafMakers' original. Set the manifest's version and write `INSTALL.txt`.
+- [x] Write the button check, expecting `InsertPanel` as shipped. It works on a temporary copy of `plugin/` with its libraries in `lib/`, and drives `commands/showConstruct/entry.py`. Run it. Expected: the copy that asks for its own panel FAILs, because its `config.json` isn't read.
+- [x] Move `config.json` into `plugin/`, read it from the add-in's folder, name the panel ERIKBUILD, and look panels up in the design workspace in `stop()` and `delete_custom_panel_if_empty()`. Expected: PASS.
+- [x] Point the README's Install at the fork's release, describe the option, and credit MapleLeafMakers' original. Set the manifest's version and write `INSTALL.txt`.
 
 ## Task 6: Ultimate Backup 1.3.0
 
 **Files:** `UltimateBackupForFusion/config.json` (new), `UltimateBackupForFusion/commands/backupCommand/entry.py`, `tests/test_addin.py`, `tests/UltimateBackupForFusionCheck/UltimateBackupForFusionCheck.py`, `README.md`, `CLAUDE.md`, `docs/CHANGELOG.md`, `docs/development.md`, a plan in its own `plans/`
 
-- [ ] Run `make install-hooks`, then add two failing checks. A unit test: the install folder ships `config.json` with the option off. A Fusion check: with the option off the button is in **Ultimate Backup** on Utilities, with it on in the named panel on Solid. Stopping removes the button, and the panel too unless another button is in it.
-- [ ] Read the setting in `start()` and choose the panel there. Remember which one it was, and clean that one up in `stop()`. Expected: both checks PASS, and `check_ribbon` and `check_blocked_start` still do.
-- [ ] Update the documents and the changelog. Run `make test` and `make preflight`.
-- [ ] Have the change reviewed with `scripts/codex-review.sh --base main`, as that repository requires, and fix what it finds.
-- [ ] Set 1.3.0 in the manifest, the installation test and the README.
+- [x] Run `make install-hooks`, then add two failing checks. A unit test: the install folder ships `config.json` with the option off. A Fusion check: with the option off the button is in **Ultimate Backup** on Utilities, with it on in the named panel on Solid. Stopping removes the button, and the panel too unless another button is in it.
+- [x] Read the setting in `start()` and choose the panel there. Remember which one it was, and clean that one up in `stop()`. Expected: both checks PASS, and `check_ribbon` and `check_blocked_start` still do.
+- [x] Update the documents and the changelog. Run `make test` and `make preflight`.
+- [x] Have the change reviewed with `scripts/codex-review.sh --base main`, as that repository requires, and fix what it finds.
+- [x] Set 1.3.0 in the manifest, the installation test and the README.
 
 ## Task 7: Documentation Toolkit 1.0.0
 
 **Files:** `README.md`, `INSTALL.txt` (new)
 
-- [ ] Rewrite Install in the README: the zip instead of a clone whose folder name doesn't match, and six buttons instead of three.
+- [x] Rewrite Install in the README: the zip instead of a clone whose folder name doesn't match, and six buttons instead of three.
 
 ## Task 8: Review, then publish
 
-- [ ] One fresh reviewer reads the changes of tasks 2 to 5 and 7. Fix what matters, test first.
-- [ ] In each repository: fast-forward `main`, make an annotated tag, build the zip outside the repository, and look inside it.
+- [x] One fresh reviewer reads the changes of tasks 2 to 5 and 7. Fix what matters, test first.
+- [x] In each repository: fast-forward `main`, make an annotated tag, build the zip outside the repository, and look inside it.
 
   | Tag | Zip | The add-in's folder in it |
   | --- | --- | --- |
@@ -142,26 +142,26 @@ check(controls_on_solid_tab() == before, '{}, stopping the add-in leaves the Sol
     --python-version 3.14 --only-binary=:all: six requests
   ```
 
-- [ ] Push the tag, publish the release with install steps and the zip's SHA-256, then push `main`, so that the README never links to a missing file.
-- [ ] Download each zip through its README's link and compare the SHA-256.
+- [x] Push the tag, publish the release with install steps and the zip's SHA-256, then push `main`, so that the README never links to a missing file.
+- [x] Download each zip through its README's link and compare the SHA-256.
 
 ## Task 9: Clean install in Erik's Fusion
 
-- [ ] Note the add-ins Fusion lists now, with their folders and whether they start with Fusion.
-- [ ] Stop Erik's add-ins. Take the two entries that point into `~/Code` off Fusion's list with `Script.unlink()`.
-- [ ] Remove these eight links with `unlink`, after checking that each one is a link. The repositories behind them stay as they are.
+- [x] Note the add-ins Fusion lists now, with their folders and whether they start with Fusion.
+- [x] Stop Erik's add-ins. Take the two entries that point into `~/Code` off Fusion's list with `Script.unlink()`.
+- [x] Remove these eight links with `unlink`, after checking that each one is a link. The repositories behind them stay as they are.
 
   | In | Links |
   | --- | --- |
   | `API/AddIns` | `STLOrientExport`, `SolidInserts`, `erikbuild-CounterboreBridging`, `erikbuild-FusionTidy` |
   | `API/Scripts` | `STLOrientExportCommandSpike`, `STLOrientExportCommandTest`, `STLOrientExportIntegrationTest`, `STLOrientExportSpike` |
 
-- [ ] Move the `Construct` folder from 2023 to `API/AddIns before 2026-12-27/`. Nothing is deleted.
-- [ ] Copy the add-ins' folders from the zips downloaded in task 8 into `API/AddIns`, and Export Face Down's from its 1.0.1 zip.
-- [ ] Copy `db.sqlite3` from the old `Construct` into the new one. It holds Erik's Voron Construct settings and collections.
-- [ ] Set `use_custom_panel` to `true` in the installed `config.json` of six add-ins. The Documentation Toolkit already has its own panel on.
-- [ ] Start all seven and set each to run when Fusion starts. FusionTidy and Ultimate Backup ship with that off.
-- [ ] Erik restarts Fusion, because that closes open designs.
+- [x] Move the `Construct` folder from 2023 to `API/AddIns before 2026-12-27/`. Nothing is deleted.
+- [x] Copy the add-ins' folders from the zips downloaded in task 8 into `API/AddIns`, and Export Face Down's from its 1.0.1 zip.
+- [x] Copy `db.sqlite3` from the old `Construct` into the new one. It holds Erik's Voron Construct settings and collections.
+- [x] Set `use_custom_panel` to `true` in the installed `config.json` of six add-ins. The Documentation Toolkit already has its own panel on.
+- [x] Start all seven and set each to run when Fusion starts. FusionTidy and Ultimate Backup ship with that off.
+- [x] Erik restarts Fusion, because that closes open designs.
 - [ ] Check after the restart:
   - Fusion lists each of the seven once, from `API/AddIns`, running and set to start with Fusion. Nothing points into `~/Code`.
   - ERIKBUILD on Solid holds six pinned buttons: Export Face Down, Insert Seats, FusionTidy, Counterbore Bridging, Load the Construct and Run Backup. DOCUMENTATION holds its six. None of the twelve is in another panel.
@@ -189,12 +189,12 @@ def remove_leftover_pin(panel_id, definition):
         control.deleteMe()
 ```
 
-- [ ] In SolidInserts, FusionTidy, Counterbore Bridging, Voron Construct, Export Face Down and the Documentation Toolkit, on a branch each:
+- [x] In SolidInserts, FusionTidy, Counterbore Bridging, Voron Construct, Export Face Down and the Documentation Toolkit, on a branch each:
   - The in-Fusion check starts the add-in as shipped, then with the panel on, and expects Fusion to remember the button's pin in the panel that holds it and nowhere else. It fails first.
   - Add the function and call it when `panel.id != PANEL_ID`. The check passes, and so do the other suites.
   - The check takes the pins of its test button away again.
-- [ ] Ultimate Backup stays as it is: its usual place is a group of its own, which doesn't exist while the panel is on.
-- [ ] Raise the versions: SolidInserts 1.0.1, FusionTidy 1.1.1, Counterbore Bridging 0.1-erikbuild.2, Voron Construct 0.5.17-erikbuild.2, Export Face Down 1.0.2, Documentation Toolkit 1.0.1. Build the zips.
-- [ ] Install these zips in Erik's Fusion while the old pins are still there. Erik restarts Fusion once more, and the four doubles are gone from the toolbar as drawn.
-- [ ] Remove from Erik's Fusion what the add-ins can't know about: Export Face Down's pin in UTILITIES › MAKE from before its first release, the pins of the test buttons, and the six entries into `~/Code` that Fusion kept in `JSLoadedScriptsinfo` (only while Fusion is closed).
+- [x] Ultimate Backup stays as it is: its usual place is a group of its own, which doesn't exist while the panel is on.
+- [x] Raise the versions: SolidInserts 1.0.1, FusionTidy 1.1.1, Counterbore Bridging 0.1-erikbuild.2, Voron Construct 0.5.17-erikbuild.2, Export Face Down 1.0.2, Documentation Toolkit 1.0.1. Build the zips.
+- [x] Install these zips in Erik's Fusion while the old pins are still there. Erik restarts Fusion once more, and the four doubles are gone from the toolbar as drawn.
+- [x] Remove from Erik's Fusion what the add-ins can't know about: Export Face Down's pin in UTILITIES › MAKE from before its first release, the pins of the test buttons, and the six entries into `~/Code` that Fusion kept in `JSLoadedScriptsinfo` (only while Fusion is closed).
 - [ ] After Erik's OK: merge, tag, push and publish exactly these zips.
