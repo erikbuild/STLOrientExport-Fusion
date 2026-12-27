@@ -20,8 +20,8 @@ Read from Fusion 2707.1.38 with a script on 2026-12-27:
 - [x] **Step 2: Run the new checks in Fusion.** Expected: FAIL as shipped, because the button goes to `CustomPlugins_Panel`.
 - [x] **Step 3: Change only the default and the id:** `use_custom_panel` is `false` in `config.json`, and `PANEL_ID = 'SelectPanel'`. Run the checks. Expected: still FAIL, because of finding 1.
 - [x] **Step 4: Look panels up in the design workspace** with `design_panel(panel_id)`, both when starting and when stopping. Run the checks. Expected: PASS.
-- [ ] **Step 5: Restart the add-in in Fusion and run both test scripts.** Expected: `0 failed`.
-- [ ] **Step 6: Look at it in Fusion.** The button is a pinned large icon in Select on the Solid tab, and a click on it opens the dialog. ERIKBUILD keeps the other add-ins' buttons.
+- [x] **Step 5: Restart the add-in in Fusion and run both test scripts.** Expected: `0 failed`. On 2026-12-27 the integration test passed 72 checks and the end-to-end test 30, with 0 failed.
+- [x] **Step 6: Look at it in Fusion.** The button is a pinned large icon in Select on the Solid tab, and a click on it opens the dialog. ERIKBUILD keeps the other add-ins' buttons.
 - [x] **Step 7: Update `README.md` and `SPEC.md`.**
 - [x] **Step 8: Replace `LICENSE`** with the GPL v3 text from gnu.org, and say so in `README.md` and `SPEC.md`.
 
