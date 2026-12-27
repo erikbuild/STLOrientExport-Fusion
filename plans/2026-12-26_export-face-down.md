@@ -90,8 +90,8 @@ Bracket is placed twice: `first` moved by (100, 0, 0), and `second` turned 90° 
   - `resting_area(triangles) -> float`, the mm² that point down with every corner within 0.001 mm of Z=0
 - Produces, in `tests/fusion/support.py`: `check`, `report`, `cm`, `new_design`, `place`, `extrude`, `box`, `load_addin_package` and `addin_module`, adapted from SolidInserts' `support.py`. Also `build_bracket(design) -> Bracket`, with the occurrences `first` and `second`, the top-level body `base`, and `face(name, occurrence=None) -> BRepFace` (without an occurrence, the component's own face). Scripts reload both helper modules, because Fusion keeps one Python running between scripts.
 
-- [ ] **Step 1:** Ask Erik to commit `SPEC.md` and this plan. Then create the branch `wip/export-face-down`.
-- [ ] **Step 2: Write the helpers and `STLOrientExportSpike.py`.** Place occurrences when creating them: SolidInserts found that moving them afterwards doesn't stick. In a new design the script builds the test part and logs a `FINDING n` line for each of these:
+- [x] **Step 1:** Ask Erik to commit `SPEC.md` and this plan. Then create the branch `wip/export-face-down`.
+- [x] **Step 2: Write the helpers and `STLOrientExportSpike.py`.** Place occurrences when creating them: SolidInserts found that moving them afterwards doesn't stick. In a new design the script builds the test part and logs a `FINDING n` line for each of these:
   1. `Block` exported directly, through `first` and through `second`, as STL and 3MF. Expected each time: x 0 to 20, y 0 to 30, z −3 to 10.
   2. The Bracket component, `first`, `second` and the root component, as STL and 3MF: extents and volume. These show which coordinates are used and whether `Hidden` and Foot are included.
   3. For every 3MF: its `unit`, and how many `transform=` attributes and `<components>` elements it has. Then 1 and 2 again with the design in inches, and the STL's `unitType` set to millimetres.
@@ -99,17 +99,17 @@ Bracket is placed twice: `first` moved by (100, 0, 0), and `second` turned 90° 
   5. Whether a running add-in's `command` module can be found in `sys.modules` by its file path, tried on SolidInserts. The Task 6 test needs this.
 
   The script also saves the Bracket component as `bracket.stl` and `bracket.3mf`, at High refinement.
-- [ ] **Step 3: Write `STLOrientExportCommandSpike.py`,** a throwaway command with one `PlanarFaces` input. On OK it exports the picked face's own body and component as STL and 3MF to a temporary folder. Then it opens the Save dialog, suggesting `spike test.stl`, but writes nothing there. It logs:
+- [x] **Step 3: Write `STLOrientExportCommandSpike.py`,** a throwaway command with one `PlanarFaces` input. On OK it exports the picked face's own body and component as STL and 3MF to a temporary folder. Then it opens the Save dialog, suggesting `spike test.stl`, but writes nothing there. It logs:
 
   6. The exported extents next to the body's `preciseBoundingBox`, then `body.name`, `component.name` and `component.parentDesign.parentDocument.name`.
   7. The path the Save dialog returned, and `document.isModified` before and after.
 - [ ] **Step 4: [FUSION — Erik runs]** `STLOrientExportSpike`. Then open a saved design that has a linked component, run `STLOrientExportCommandSpike`, pick a face on the linked part, click OK, and press Save. Paste both logs. Say whether the design's tab gained a `*` or its Undo arrow changed.
-- [ ] **Step 5: Record the findings** under `## Findings` at the end of this plan. Tasks 4 to 6 rely on these. If one is wrong, stop and revise with Erik:
+- [x] **Step 5: Record the findings** under `## Findings` at the end of this plan. Tasks 4 to 6 rely on these. If one is wrong, stop and revise with Erik:
   - A body and a component each export in the component's own coordinates, in mm, linked or not.
   - A component's export leaves out hidden bodies and includes subcomponents.
   - No 3MF has a transform or a `<components>` element.
   - Exporting and opening the Save dialog work inside a command, and leave the design unmodified with nothing to undo.
-- [ ] **Step 6: Checkpoint.** Suggested message: `Check how Fusion exports bodies and components`.
+- [x] **Step 6: Checkpoint.** Suggested message: `Check how Fusion exports bodies and components`.
 
 ---
 
@@ -126,7 +126,7 @@ Bracket is placed twice: `first` moved by (100, 0, 0), and `second` turned 90° 
   - `turned_direction(turn, direction) -> tuple[float, float, float]`
   - `turned_point(turn, point) -> tuple[float, float, float]`
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
 ```python
 def test_faces_square_to_the_axes_give_exact_coordinates(self):
@@ -162,8 +162,8 @@ def test_faces_a_hair_off_vertical_are_turned_without_stretching(self):
                 self.assertLess(math.dist(a_cross_b, c), 1e-12)  # not mirrored
 ```
 
-- [ ] **Step 2: Run the unit tests.** Expected: an import error, `No module named 'STLOrientExport'`.
-- [ ] **Step 3: Implement `turning.py`.** The rotation, which the usual formula gets wrong for faces that point almost straight up:
+- [x] **Step 2: Run the unit tests.** Expected: an import error, `No module named 'STLOrientExport'`.
+- [x] **Step 3: Implement `turning.py`.** The rotation, which the usual formula gets wrong for faces that point almost straight up:
 
 ```python
 x, y, z = normal
@@ -179,8 +179,8 @@ else:
             (-sideways * v, sideways * u, cosine))
 ```
 
-- [ ] **Step 4: Run the unit tests.** Expected: 3 tests pass.
-- [ ] **Step 5: Checkpoint.** Suggested message: `Work out the smallest turn that lays a face on Z=0`.
+- [x] **Step 4: Run the unit tests.** Expected: 3 tests pass.
+- [x] **Step 5: Checkpoint.** Suggested message: `Work out the smallest turn that lays a face on Z=0`.
 
 ---
 
@@ -215,7 +215,7 @@ else:
 | `save_failed` | `{name} couldn't be saved: {reason}.` |
 | `unexpected_error` | `Export Face Down stopped because of an unexpected error:\n{details}` |
 
-- [ ] **Step 1: Write the failing tests.** For names, one test per rule:
+- [x] **Step 1: Write the failing tests.** For names, one test per rule:
 
 ```python
 for default in ('Body1', 'Body12', 'Body3 (1)', None):
@@ -246,10 +246,10 @@ for typed, saved in (('lid.stl', 'lid.stl'), ('lid.STL', 'lid.STL'), ('lid', 'li
 | `lid` | yes | False | `None` | `['lid.stl']` |
 
   For messages: every key in the table gives exactly that copy, `message('below_face', depth=3)` starts with `3.00 mm of this part`, and an unknown key raises `KeyError`.
-- [ ] **Step 2: Run the unit tests.** Expected: import errors for `file_names` and `messages`, and the turn tests still pass.
-- [ ] **Step 3: Implement both modules.**
-- [ ] **Step 4: Run the unit tests.** Expected: all pass.
-- [ ] **Step 5: Checkpoint.** Suggested message: `Add file naming rules and dialog copy`.
+- [x] **Step 2: Run the unit tests.** Expected: import errors for `file_names` and `messages`, and the turn tests still pass.
+- [x] **Step 3: Implement both modules.**
+- [x] **Step 4: Run the unit tests.** Expected: all pass.
+- [x] **Step 5: Checkpoint.** Suggested message: `Add file naming rules and dialog copy`.
 
 ---
 
@@ -397,3 +397,23 @@ def test_3mf_is_turned_and_nothing_else_changes(self):
 - [ ] **Step 6: Write `README.md`** (what it does, install, use, limits, tests, licence) in the style of SolidInserts' README, saying which systems it has been tested on. `LICENSE` is FusionTidy's, with this add-in's name and 2026.
 - [ ] **Step 7: Run the unit tests.** Expected: all pass, with no warnings.
 - [ ] **Step 8: Checkpoint.** Suggested message: `Add the Export Face Down command`.
+
+---
+
+## Findings
+
+Erik ran the scripts of Task 1 in Fusion 2707.1.38 on macOS on 2026-12-26. Their logs and exported files are in `tests/fusion/output/`, which git ignores.
+
+1. **Holds.** `Block` comes out the same by itself, through `first` and through `second`, as STL and as 3MF: x 0 to 20, y 0 to 30, z −3 to 10, 4,800 mm³.
+2. **Holds.** Bracket also comes out in its own coordinates, by itself and through either copy. It measures 5,151 mm³, so `Hidden` is left out and Foot is included. The root component gives the whole design, 10,802 mm³. The 3MFs keep body names and colours.
+3. **Wrong for 3MFs from inch designs.** They are in inches: `unit="inch"`, with `Block` 0.787 wide. Fusion's API has no unit setting for 3MFs. STLs from the same design are in millimetres. No 3MF has a transform or a `<components>` element.
+4. **Holds.** The depths are 3.0000, 0.0000 and 13.8675 mm, by itself and through either copy. A depth of zero can come out as −0.0. All 8 normals of `Block` point outwards.
+5. **Holds.** The running copy of SolidInserts' `command` module was found by its file path, and only once.
+6. **Holds for a part that isn't linked.** All six ways of exporting it gave the body's own coordinates. The part picked wasn't a linked one, so **linked components are still unchecked**. The name of the saved design came without a version number.
+7. **Holds.** Exporting and the Save dialog work inside a command. Before, during and after it, the design was unmodified, Undo was off and the timeline count stayed at 124.
+8. How a dialog behaves, which the plan didn't ask but Task 6 relies on:
+   - A flat face selected before the dialog opens is used, and arrives through `inputChanged`.
+   - A surface body's face selected before the dialog opens is turned away by `preSelect`. Nothing is selected and `inputChanged` isn't called, so **the dialog has no moment to say why**, as Review Focus 5 wants.
+   - A script can pick a face and press Export.
+   - `SelectCommand` ends a dialog with reason 3 (aborted), not 4 (pre-empted), so it can't stand in for another command interrupting.
+   - After two dialogs, one Undo took back the last modelling step, so they had left nothing to undo.
