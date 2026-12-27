@@ -355,7 +355,7 @@ def test_3mf_is_turned_and_nothing_else_changes(self):
   - Export into a `tempfile.TemporaryDirectory`. Set `sendToPrintUtility` to False for both formats, and `unitType` to millimetres for STL. If `execute` returns False, raise `export_failed`.
   - `depth_below` uses the box from finding 4 around the picked body. For a whole component it takes the largest value over the visible bodies of the picked occurrence and everything inside it, or of the whole design for a top-level body. Fusion can give −0.0, so finish with `max(0.0, …)`.
   - The container's name is the component's. If the component is its own design's root (a top-level body or a linked component), it is the document's name.
-- [ ] **Step 4: [FUSION — Erik runs],** with a saved design open that has a linked component. Any will do: save a new design, choose **Insert into Current Design** on another one in the Data Panel, and save again. Expected: `0 failed`. This can wait for Task 6 Step 4, so that Erik needs only one session. Run the unit tests again. Expected: all pass.
+- [x] **Step 4: [FUSION — Erik runs],** with a saved design open that has a linked component. Any will do: save a new design, choose **Insert into Current Design** on another one in the Data Panel, and save again. Expected: `0 failed`. This can wait for Task 6 Step 4, so that Erik needs only one session. Run the unit tests again. Expected: all pass.
 - [x] **Step 5: Checkpoint.** Suggested message: `Export the picked face down from Fusion`.
 
 ---
@@ -398,8 +398,8 @@ def test_3mf_is_turned_and_nothing_else_changes(self):
   - `STLOrientExport.py` follows `SolidInserts.py`. `config.json` is `{"use_custom_panel": true, "panel_id": "CustomPlugins_Panel", "panel_name": "ERIKBUILD"}`. With the custom panel off, the button goes in `MakePanel`, beside `ThreeDprintCmdDef`.
   - The manifest is SolidInserts' with id `STLOrientExport`, version `1.0.0`, the tooltip as its description, and `runOnStartup` true.
   - The icon is a part on a highlighted bottom face, above the bed. Make each size with `sips -s format png -z N N assets/icon.svg --out STLOrientExport/resources/NxN.png`.
-- [ ] **Step 4: [FUSION — Erik runs].** Link `STLOrientExport/` into Fusion's AddIns folder like SolidInserts, start the add-in, and run the end-to-end and integration tests. Expected: `0 failed` in both.
-- [ ] **Step 5: [FUSION — Erik checks by hand]:**
+- [x] **Step 4: [FUSION — Erik runs].** Link `STLOrientExport/` into Fusion's AddIns folder like SolidInserts, start the add-in, and run the end-to-end and integration tests. Expected: `0 failed` in both.
+- [x] **Step 5: [FUSION — Erik checks by hand]:**
   - The button is in the ERIKBUILD panel on the Solid tab. With `use_custom_panel` off and the add-in restarted, it is in Utilities › Make, beside 3D Print. Turn it back on.
   - Curved faces and surface bodies can't be picked. With a surface body's face selected first, Export is greyed out.
   - In a saved design with a linked component, exporting its part as STL and as 3MF suggests the right name, puts no `*` on the tab and leaves Undo as it was.

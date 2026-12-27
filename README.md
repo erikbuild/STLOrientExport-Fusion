@@ -40,7 +40,8 @@ The settings and the folder stay as you last used them until Fusion closes.
 ## What is in the file
 
 - The triangles, names and colours are the ones Fusion's own export writes. The part is only turned and moved up or down, never scaled or mirrored.
-- The turn is the smallest one that points the face down, so a part modelled square to the axes stays square to the bed. The part isn't centred.
+- The turn is the smallest one that points the face down, so a part modelled square to the axes stays square to the bed.
+- The part isn't centred. In PrusaSlicer 3, bring a 3MF in with **File › Import**, which puts it on the bed. If you open it or drop it on the window instead, it keeps its position and usually lands off the bed, as Fusion's own 3MFs do.
 - Every copy of a component gives the same file, however it is placed in the assembly.
 - STLs are binary and in millimetres. A 3MF is in the design's units and says which, as in Fusion's own export.
 - The preview picture inside a 3MF still shows the part as modelled.
