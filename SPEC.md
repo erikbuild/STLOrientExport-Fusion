@@ -40,7 +40,7 @@ The message at the bottom only appears when something is below the picked face.
 ## Requirements
 
 1. In the saved file, the picked face points down and lies at Z=0, to within 0.001 mm.
-2. The part is only turned and moved, never scaled or mirrored. STLs are in millimetres, whatever units the design uses.
+2. The part is only turned and moved, never scaled or mirrored. STLs are in millimetres, whatever units the design uses. A 3MF stays in the design's units and says which, as in Fusion's own export †.
 3. The design isn't changed: no timeline entry, nothing to undo, and no unsaved-changes mark.
 4. Every copy of a component gives the same file, however that copy is placed in the assembly.
 5. It works in designs with and without history, and on linked components.
