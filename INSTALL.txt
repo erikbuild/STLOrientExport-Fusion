@@ -17,6 +17,8 @@ To install it
 
    Windows:  %AppData%\Autodesk\Autodesk Fusion 360\API\AddIns\
              Paste that path into the address bar of File Explorer.
+             The add-in should work on Windows, but hasn't been tested
+             there yet.
 
 2. In Fusion, press Shift+S, or click Add-Ins on the Utilities tab. The
    Scripts and Add-Ins window opens.

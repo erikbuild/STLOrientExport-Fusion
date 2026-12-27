@@ -8,13 +8,15 @@ Fusion exports a part in the position it was modelled in, which often isn't the 
 
 ## Install
 
-1. [Download STLOrientExport-1.0.0.zip](https://github.com/erikbuild/STLOrientExport-Fusion/releases/download/v1.0.0/STLOrientExport-1.0.0.zip) and unzip it.
+1. [Download STLOrientExport-1.0.1.zip](https://github.com/erikbuild/STLOrientExport-Fusion/releases/download/v1.0.1/STLOrientExport-1.0.1.zip) and unzip it.
 2. Copy the `STLOrientExport` folder from it into Fusion's add-ins folder. Copy the folder itself, not just the files in it.
 
    | OS | Add-ins folder |
    | --- | --- |
    | macOS | `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/` |
    | Windows | `%AppData%\Autodesk\Autodesk Fusion 360\API\AddIns\` |
+
+   The add-in should work on Windows, but hasn't been tested there yet.
 
 3. In Fusion, open **Utilities › Add-Ins** or press **Shift+S**. Find **STLOrientExport** in the list and turn on its **Run** switch. **Run on Startup** is already ticked, so the add-in starts with Fusion from then on.
 
