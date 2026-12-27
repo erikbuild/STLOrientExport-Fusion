@@ -1,0 +1,6 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "scriptType": "python",
+    "description": "Integration test for STLOrientExport: exports a test part face down and checks the saved files."
+}

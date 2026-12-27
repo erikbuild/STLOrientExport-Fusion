@@ -1,0 +1,6 @@
+{
+    "autodeskProduct": "Fusion360",
+    "type": "script",
+    "scriptType": "python",
+    "description": "End-to-end test for STLOrientExport: works Export Face Down in the running add-in and checks what it saves."
+}

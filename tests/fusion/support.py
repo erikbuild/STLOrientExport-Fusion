@@ -1,5 +1,5 @@
-# ABOUTME: Shared helpers for STLOrientExport's in-Fusion scripts: PASS/FAIL logging, the test part,
-# ABOUTME: Fusion's own export for comparison, and a fresh loader for the add-in code under test.
+# ABOUTME: Shared helpers for STLOrientExport's in-Fusion scripts: PASS/FAIL logging, the test part, Fusion's
+# ABOUTME: own export for comparison, a driver for a command's dialog, and a loader for the code under test.
 import importlib
 import importlib.machinery
 import importlib.util
@@ -7,16 +7,19 @@ import io
 import math
 import os
 import re
+import shutil
 import sys
+import time
 import traceback
 import types
 import zipfile
 from typing import NamedTuple
 
+import adsk
 import adsk.core
 import adsk.fusion
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 ADDIN_DIR = os.path.join(REPO_ROOT, 'STLOrientExport')
 FIXTURES_DIR = os.path.join(REPO_ROOT, 'tests', 'unit', 'fixtures')
 OUTPUT_DIR = os.path.join(REPO_ROOT, 'tests', 'fusion', 'output')
@@ -26,6 +29,7 @@ import mesh_reading  # noqa: E402
 importlib.reload(mesh_reading)
 
 EPSILON_CM = 1e-4
+DIALOG_WAIT_S = 3.0
 STOCK_PAINTS = ('Paint - Enamel', 'Plastic - Matte', 'Plastic - Glossy')
 
 _results = []
@@ -39,12 +43,14 @@ def output_path(tag, name):
 
 
 def begin(tag):
-    """Starts the script's log, which goes to Text Commands and to log.txt in its output folder."""
-    open(output_path(tag, 'log.txt'), 'w').close()
+    """Empties the script's output folder, so that no check can read a file from an earlier run."""
+    if os.path.isdir(os.path.join(OUTPUT_DIR, tag)):
+        shutil.rmtree(os.path.join(OUTPUT_DIR, tag))
     log(tag, 'Fusion {}'.format(adsk.core.Application.get().version))
 
 
 def log(tag, line):
+    """Logs to Text Commands and to log.txt in the script's output folder."""
     tagged = '[{}] {}'.format(tag, line)
     adsk.core.Application.get().log(tagged)
     with open(output_path(tag, 'log.txt'), 'a', encoding='utf-8') as file:
@@ -61,6 +67,14 @@ def finding(tag, number, action):
 
 def check(condition, label):
     _results.append((bool(condition), label))
+
+
+def attempt(case, *args):
+    """Runs one group of checks. An error in it is a failed check, and the next group still runs."""
+    try:
+        case(*args)
+    except Exception:
+        check(False, '{} raised:\n{}'.format(case.__name__, traceback.format_exc()))
 
 
 def report(tag):
@@ -127,6 +141,16 @@ def cylinder(component, x, y, diameter, height, name):
     return extrude(sketch, height, (0, 0, 1), name)
 
 
+def sheet(component, x, y, diameter):
+    """Creates a round surface body on the component's XY plane, centred on (x, y)."""
+    sketch = component.sketches.add(component.xYConstructionPlane)
+    sketch.sketchCurves.sketchCircles.addByCenterRadius(
+        adsk.core.Point3D.create(cm(x), cm(y), 0), cm(diameter) / 2)
+    patches = component.features.patchFeatures
+    return patches.add(patches.createInput(
+        sketch.profiles.item(0), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)).bodies.item(0)
+
+
 def profile_block(component, outline, length, name):
     """Creates a new body from an outline of (y, z) corners, running along X from 0 to length."""
     sketch = component.sketches.add(component.yZConstructionPlane)
@@ -178,13 +202,14 @@ DESIGN_VOLUME = 10800
 
 
 class Bracket:
-    """The test part, placed twice, and the body beside it at the top level."""
+    """The test part in a design that build_bracket filled: placed twice, with a body beside it at
+    the top level."""
 
-    def __init__(self, component, first, second, base):
-        self.component = component
-        self.first = first
-        self.second = second
-        self.base = base
+    def __init__(self, design):
+        root = design.rootComponent
+        self.first, self.second = root.occurrences
+        self.component = self.first.component
+        self.base = root.bRepBodies.item(0)
 
     def body(self, name):
         return self.component.bRepBodies.itemByName(name)
@@ -223,8 +248,7 @@ def build_bracket(design):
     """Builds the test part the plan describes. Occurrences are placed as they are created, because
     Fusion drops a later move at the next feature."""
     root = design.rootComponent
-    first = root.occurrences.addNewComponent(place(100, 0, 0))
-    component = first.component
+    component = root.occurrences.addNewComponent(place(100, 0, 0)).component
     component.name = 'Bracket'
     block = profile_block(component, BLOCK_OUTLINE, 20, 'Block')
     post = cylinder(component, 10, 40, 6, 8, 'Pfosten Ø6')
@@ -232,15 +256,15 @@ def build_bracket(design):
     foot = component.occurrences.addNewComponent(place(0, 50, 0))
     foot.component.name = 'Foot'
     box(foot.component, 0, 0, 5, 5, 5)
-    second = root.occurrences.addExistingComponent(component, place(0, 200, 50, degrees_about_x=90))
-    base = box(root, 0, -40, 10, 10, 5)
+    root.occurrences.addExistingComponent(component, place(0, 200, 50, degrees_about_x=90))
+    box(root, 0, -40, 10, 10, 5)
     hidden.isLightBulbOn = False
 
     block_extents = extents_mm(block.preciseBoundingBox)
     check(close(block_extents, ((0, 20), (0, 30), (-3, 10)), 0.001), 'Block spans {}'.format(spans(block_extents)))
     check(close(block.volume * 1000, BLOCK_VOLUME, 0.01), 'Block holds {:.3f} mm3'.format(block.volume * 1000))
     check(paint(design, post, 16, 16, 192), 'Pfosten Ø6 is painted blue')
-    return Bracket(component, first, second, base)
+    return Bracket(design)
 
 
 def export_with_fusion(design, geometry, path, refinement=adsk.fusion.MeshRefinementSettings.MeshRefinementHigh):
@@ -287,6 +311,142 @@ def describe(data, extension):
     triangles = triangles_in(data, extension)
     return '{}; {:.3f} mm3; {} triangles{}'.format(
         spans(mesh_reading.extents(triangles)), mesh_reading.volume(triangles), len(triangles), layout)
+
+
+def handler(base, action):
+    """An event handler of the class base that calls action. Fusion hides errors in handlers, so an
+    error becomes a failed check."""
+    class Handler(base):
+        def notify(self, args):
+            try:
+                action(args)
+            except Exception:
+                check(False, '{} raised:\n{}'.format(action.__name__, traceback.format_exc()))
+    return Handler()
+
+
+class DialogDriver:
+    """Works a command's dialog from a generator of steps, as a person would.
+
+    A step yields a condition to wait for and is told whether it came true within DIALOG_WAIT_S. Or it
+    yields the id of a command that has to end first, however long that takes, and is told the reason
+    it ended. The steps run outside every command event, because inside one Fusion neither presses OK
+    nor starts another command. After the last one the driver reports the checks and ends the script."""
+
+    def __init__(self, tag, command_id):
+        self.tag = tag
+        self.command_id = command_id
+        self.event_id = tag + 'Step'
+        self.command = None
+        self.is_open = False
+        self.steps = None
+        self.awaited = None
+        self.deadline = 0.0
+        self.ended = {}
+        self.listeners = []
+        self.activate_listener = None
+
+    def start(self, steps):
+        self.stop()
+        app = adsk.core.Application.get()
+        self.steps = steps
+        self.listen(app.userInterface.commandDefinitions.itemById(self.command_id).commandCreated,
+                    adsk.core.CommandCreatedEventHandler, self.command_created)
+        self.listen(app.userInterface.commandTerminated, adsk.core.ApplicationCommandEventHandler, self.command_ended)
+        self.listen(app.registerCustomEvent(self.event_id), adsk.core.CustomEventHandler, self.carry_on)
+        adsk.autoTerminate(False)
+        self.wake()
+
+    def stop(self):
+        """Disconnects the driver from Fusion."""
+        for event, listener in self.listeners:
+            event.remove(listener)
+        self.listeners.clear()
+        try:
+            adsk.core.Application.get().unregisterCustomEvent(self.event_id)
+        except RuntimeError:
+            pass  # Nothing is registered before the first start.
+
+    def listen(self, event, base, action):
+        listener = handler(base, action)
+        event.add(listener)
+        self.listeners.append((event, listener))
+
+    def wake(self):
+        adsk.core.Application.get().fireCustomEvent(self.event_id)
+
+    def command_created(self, args):
+        self.command = args.command
+        self.activate_listener = handler(adsk.core.CommandEventHandler, self.command_activated)
+        args.command.activate.add(self.activate_listener)
+
+    def command_activated(self, args):
+        self.is_open = True
+
+    def command_ended(self, args):
+        if args.commandId == self.command_id:
+            self.is_open = False
+        self.ended[args.commandId] = args.terminationReason
+        if args.commandId == self.awaited:
+            self.wake()
+
+    def carry_on(self, args):
+        try:
+            self.next_step()
+        except StopIteration:
+            self.finish()
+        except Exception:
+            check(False, 'the dialog steps raised:\n{}'.format(traceback.format_exc()))
+            self.finish()
+
+    def next_step(self):
+        """Takes the next step, unless what the last one waits for can still happen."""
+        if callable(self.awaited):
+            outcome = bool(self.awaited())
+            if not outcome and time.monotonic() < self.deadline:
+                self.wake()
+                return
+        else:
+            outcome = self.ended.get(self.awaited)
+        self.awaited = None
+        self.ended.clear()
+        self.awaited = self.steps.send(outcome)
+        self.deadline = time.monotonic() + DIALOG_WAIT_S
+        if callable(self.awaited) or self.awaited in self.ended:
+            self.wake()
+
+    def finish(self):
+        report(self.tag)
+        adsk.terminate()
+
+    def open(self, *selected):
+        """Starts the command as its button does, with these entities already selected."""
+        ui = adsk.core.Application.get().userInterface
+        ui.activeSelections.clear()
+        for entity in selected:
+            ui.activeSelections.add(entity)
+        ui.commandDefinitions.itemById(self.command_id).execute()
+
+    def input(self, input_id):
+        return self.command.commandInputs.itemById(input_id)
+
+    def pick(self, input_id, entity):
+        """Replaces the selection in a selection input."""
+        self.input(input_id).clearSelection()
+        self.input(input_id).addSelection(entity)
+
+    def press_ok(self):
+        return self.command.doExecute(True)
+
+
+def ask_where_to_save(title, name):
+    """Opens the Save dialog and says what it returned. Nothing is written."""
+    dialog = adsk.core.Application.get().userInterface.createFileDialog()
+    dialog.title = title
+    dialog.filter = 'STL files (*.stl)'
+    dialog.initialFilename = name
+    accepted = dialog.showSave() == adsk.core.DialogResults.DialogOK
+    return 'the Save dialog returned {!r}'.format(dialog.filename if accepted else 'Cancel')
 
 
 def load_addin_package(name='stlorientexport_under_test'):

@@ -9,7 +9,7 @@ import adsk
 import adsk.core
 import adsk.fusion
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 import support  # noqa: E402
 importlib.reload(support)
 
@@ -81,16 +81,6 @@ def export_findings(face):
                                            adsk.fusion.MeshRefinementSettings.MeshRefinementMedium), extension)))
 
 
-def save_dialog():
-    _, ui = app_ui()
-    dialog = ui.createFileDialog()
-    dialog.title = 'Command spike: press Save. Nothing is written.'
-    dialog.filter = 'STL files (*.stl)'
-    dialog.initialFilename = 'spike test.stl'
-    accepted = dialog.showSave() == adsk.core.DialogResults.DialogOK
-    return 'the Save dialog returned {!r}'.format(dialog.filename if accepted else 'Cancel')
-
-
 def guarded(notify):
     """Logs an exception in a handler, which Fusion would otherwise swallow."""
     def run_notify(self, args):
@@ -122,7 +112,7 @@ class ExecuteHandler(adsk.core.CommandEventHandler):
         finding(6, lambda: names(face))
         export_findings(face)
         finding(7, lambda: 'after exporting: {}'.format(document_state()))
-        finding(7, save_dialog)
+        finding(7, lambda: support.ask_where_to_save('Press Save. Nothing is written.', 'spike test.stl'))
         finding(7, lambda: 'after the Save dialog: {}'.format(document_state()))
 
 
