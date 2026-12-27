@@ -213,10 +213,12 @@ def check_where_the_button_goes():
         addin.command.CMD_ID = button_id
         before = controls_on_solid_tab()
         addin.run({})
-        pinned = support.panels_pinning(button_id)
+        pinned, remembered = support.panels_pinning(button_id), support.panels_remembering_pin(button_id)
         addin.stop({})
         check(pinned == [expected], '{}, the button is pinned on the Solid tab in {} (expected {})'.format(
             case, pinned, expected))
+        check(remembered == [expected], '{}, Fusion remembers the pin in {} (expected {})'.format(
+            case, remembered, expected))
         check(controls_on_solid_tab() == before, '{}, stopping the add-in leaves the Solid tab as it was'.format(case))
 
 
