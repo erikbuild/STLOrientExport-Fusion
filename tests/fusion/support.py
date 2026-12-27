@@ -325,6 +325,13 @@ def handler(base, action):
     return Handler()
 
 
+def pause(seconds):
+    """A condition for DialogDriver that comes true after this long. It gives Fusion time to deliver
+    what a check says shouldn't come."""
+    end = time.monotonic() + seconds
+    return lambda: time.monotonic() >= end
+
+
 class DialogDriver:
     """Works a command's dialog from a generator of steps, as a person would.
 

@@ -171,6 +171,10 @@ def check_suggested_names(export, design, bracket):
             (base_underside(bracket), False, '.stl', design.parentDocument.name + '.stl')):
         name = export.suggested_file_name(face, whole_component, extension)
         check(name == expected, 'suggested name {!r} (expected {!r})'.format(name, expected))
+    block = bracket.body('Block')
+    block.name = 'M3 x 10/12'
+    name = export.suggested_file_name(block.faces.item(0), False, '.stl')
+    check(name == 'M3 x 10_12.stl', 'suggested name {!r} for a body called {!r}'.format(name, block.name))
 
 
 def check_missing_folder_is_refused(export, messages, bracket):
@@ -208,9 +212,9 @@ def run(context):
         support.attempt(check_whole_component, export, design, bracket)
         support.attempt(check_whole_design, export, bracket)
         support.attempt(check_refinement, export, bracket)
-        support.attempt(check_suggested_names, export, design, bracket)
         support.attempt(check_missing_folder_is_refused, export, messages, bracket)
         check(design_state(design) == before, 'no body, placement or timeline entry changed')
+        support.attempt(check_suggested_names, export, design, bracket)  # Renames a body, so it comes last.
 
         inches = support.new_design(app)
         inches.fusionUnitsManager.distanceDisplayUnits = adsk.fusion.DistanceUnits.InchDistanceUnits

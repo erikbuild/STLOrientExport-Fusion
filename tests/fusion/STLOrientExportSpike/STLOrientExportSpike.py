@@ -4,7 +4,6 @@ import importlib
 import itertools
 import os
 import sys
-import time
 import traceback
 
 import adsk
@@ -148,11 +147,6 @@ def ok_pressed(args):
     dialog_events.append('execute, {}'.format(support.ask_where_to_save('Press Save. Nothing is written.', 'spike test.stl')))
 
 
-def pause(seconds):
-    end = time.monotonic() + seconds
-    return lambda: time.monotonic() >= end
-
-
 def dialog_state():
     note = driver.input('note')
     return '{} selected, note visible {} reading {!r}; events {}'.format(
@@ -166,10 +160,10 @@ def dialog_findings(design, bracket, surface):
 
     driver.open(surface.faces.item(0))
     opened = yield lambda: driver.is_open
-    yield pause(1)
+    yield support.pause(1)
     support.finding(TAG, 8, lambda: 'opened {} with a face of a surface body selected: {}'.format(opened, dialog_state()))
     driver.pick('bottom_face', bracket.face('underside', bracket.second))
-    yield pause(1)
+    yield support.pause(1)
     support.finding(TAG, 8, lambda: 'underside picked by the script: {}'.format(dialog_state()))
     pressed = driver.press_ok()
     reason = yield CMD_ID
@@ -178,7 +172,7 @@ def dialog_findings(design, bracket, surface):
 
     driver.open(bracket.face('slope', bracket.second))
     opened = yield lambda: driver.is_open
-    yield pause(1)
+    yield support.pause(1)
     support.finding(TAG, 8, lambda: 'opened {} with slope selected: {}'.format(opened, dialog_state()))
     commands.itemById('SelectCommand').execute()
     reason = yield CMD_ID

@@ -16,7 +16,8 @@ from support import check, close, mesh_reading  # noqa: E402
 
 TAG = 'STLOrientExportCommandTest'
 CMD_ID = 'erikbuild_STLOrientExport_exportFaceDown'
-INSTRUCTIONS = 'Three Save dialogs will open. Press Save in the first two and Cancel in the third.'
+INSTRUCTIONS = ('Three Save dialogs will open in this folder:\n{}\n\n'
+                'Press Save in the first two and Cancel in the third. If one opens anywhere else, press Cancel.')
 BELOW_FACE = '{} mm of this part is below the face you picked, so it won\'t rest on that face.'
 
 driver = support.DialogDriver(TAG, CMD_ID)
@@ -73,12 +74,14 @@ def steps(design, bracket, surface, modules, folder):
 
     driver.open(surface.faces.item(0))
     check((yield lambda: driver.is_open), 'Export Face Down opens')
+    yield support.pause(1)  # Fusion hands over an earlier selection after the dialog opens.
     check(faces_picked() == 0 and note() is None, 'a face of a surface body selected first isn\'t used: {} picked, '
                                                   'the note is {!r}'.format(faces_picked(), note()))
     driver.pick('bottom_face', bracket.face('underside', bracket.second))
     check((yield lambda: note() == BELOW_FACE.format('3.00')), 'with a recessed face picked, the note is {!r}'.format(note()))
     driver.pick('bottom_face', slope)
-    check((yield lambda: note() is None), 'with nothing below the picked face, the note is {!r}'.format(note()))
+    yield support.pause(1)
+    check(faces_picked() == 1 and note() is None, 'with nothing below the picked face, the note is {!r}'.format(note()))
     check(driver.press_ok(), 'Export pressed, then Save')
     yield CMD_ID
     check(files_in(folder) == ['Block.stl'], 'the folder holds {}'.format(files_in(folder)))
@@ -86,6 +89,7 @@ def steps(design, bracket, surface, modules, folder):
 
     driver.open(slope)
     check((yield lambda: driver.is_open and faces_picked() == 1), 'the face selected before the dialog opens is used')
+    yield support.pause(1)
     choose('include', 'Whole component')
     check((yield lambda: note() == BELOW_FACE.format('18.03')), 'with the whole component, the note is {!r}'.format(note()))
     choose('format', '3MF')
@@ -149,7 +153,7 @@ def run(context):
         design = support.new_design(app)
         bracket = support.build_bracket(design)
         surface = support.sheet(design.rootComponent, 30, -35, 10)
-        app.userInterface.messageBox(INSTRUCTIONS, 'STLOrientExport end-to-end test')
+        app.userInterface.messageBox(INSTRUCTIONS.format(folder), 'STLOrientExport end-to-end test')
         start_with_settings(modules, folder)
         driver.start(steps(design, bracket, surface, modules, folder))
     except Exception:
