@@ -386,15 +386,15 @@ def test_3mf_is_turned_and_nothing_else_changes(self):
 - There is no `validateInputs` handler. `preSelect` keeps other faces out, and Fusion keeps Export off until exactly one face is selected.
 - `execute` remembers the three settings and opens the Save dialog in the remembered folder with the suggested name. Then it calls `confirmed_path`, with a Yes/No box for `replace_file`, and `export_face_down`, and remembers the folder. An `ExportError` goes to `executeFailedMessage`.
 
-- [ ] **Step 1: Write the end-to-end test,** driving the running add-in as SolidInserts' command test does. First a message box says: `Two Save dialogs will open. Press Save in the first and Cancel in the second.` The test finds the running `command` module (finding 5), resets `remembered` with an empty temporary folder, builds the test part, and adds a surface body, `Sheet`, as the last modelling step.
+- [x] **Step 1: Write the end-to-end test,** driving the running add-in as SolidInserts' command test does. First a message box says: `Two Save dialogs will open. Press Save in the first and Cancel in the second.` The test finds the running `command` module (finding 5), resets `remembered` with an empty temporary folder, builds the test part, and adds a surface body, `Sheet`, as the last modelling step.
   - Run 1 starts with a face of `Sheet` selected, which isn't used: `bottom_face` holds nothing and the note is hidden. With `underside` through `second` instead, it reads `3.00 mm of this part is below the face you picked, so it won't rest on that face.` With `slope` it is hidden. Export, then **Erik presses Save**. The folder holds `Block.stl`, with a `resting_area` of 360.56 ± 0.36 and its lowest Z within 0.001 mm of 0.
   - Run 2: `slope`, Whole component, 3MF. Export, then **Erik presses Cancel**. The folder still holds only `Block.stl`.
   - Run 3 opens showing Whole component, 3MF and High. The test switches Refinement to Low and starts Extrude. Once Extrude is the active command, the test ends it with `ui.terminateActiveCommand()`. No Save dialog opens, the folder is unchanged, and `remembered` still says High.
   - The timeline count never changed. One Undo then lowers it, so the exports left nothing to undo.
 
   If finding 5 failed, the message box names the folder to save in instead.
-- [ ] **Step 2: [FUSION — Erik runs].** Expected: FAIL, command definition not found.
-- [ ] **Step 3: Implement the command and the button.**
+- [x] **Step 2: [FUSION — Erik runs].** Expected: FAIL, command definition not found.
+- [x] **Step 3: Implement the command and the button.**
   - `STLOrientExport.py` follows `SolidInserts.py`. `config.json` is `{"use_custom_panel": true, "panel_id": "CustomPlugins_Panel", "panel_name": "ERIKBUILD"}`. With the custom panel off, the button goes in `MakePanel`, beside `ThreeDprintCmdDef`.
   - The manifest is SolidInserts' with id `STLOrientExport`, version `1.0.0`, the tooltip as its description, and `runOnStartup` true.
   - The icon is a part on a highlighted bottom face, above the bed. Make each size with `sips -s format png -z N N assets/icon.svg --out STLOrientExport/resources/NxN.png`.
@@ -406,9 +406,9 @@ def test_3mf_is_turned_and_nothing_else_changes(self):
   - A name typed without an extension is saved as `.stl`, and the add-in asks before replacing an existing one. The next Save dialog opens in the folder last used.
   - Replacing a file that is locked in Finder shows why it couldn't be saved, and leaves that file as it was.
   - In PrusaSlicer, one STL and one 3MF lie on the picked face.
-- [ ] **Step 6: Write `README.md`** (what it does, install, use, limits, tests, licence) in the style of SolidInserts' README, saying which systems it has been tested on. `LICENSE` is FusionTidy's, with this add-in's name and 2026.
-- [ ] **Step 7: Run the unit tests.** Expected: all pass, with no warnings.
-- [ ] **Step 8: Checkpoint.** Suggested message: `Add the Export Face Down command`.
+- [x] **Step 6: Write `README.md`** (what it does, install, use, limits, tests, licence) in the style of SolidInserts' README, saying which systems it has been tested on. `LICENSE` is FusionTidy's, with this add-in's name and 2026.
+- [x] **Step 7: Run the unit tests.** Expected: all pass, with no warnings.
+- [x] **Step 8: Checkpoint.** Suggested message: `Add the Export Face Down command`.
 
 ---
 

@@ -1,0 +1,12 @@
+{
+    "autodeskProduct": "Fusion",
+    "type": "addin",
+    "id": "STLOrientExport",
+    "author": "Erik Reynolds (erikbuild)",
+    "description": {
+        "": "Save an STL or 3MF of a part, lying on the face you pick."
+    },
+    "version": "1.0.0",
+    "runOnStartup": true,
+    "supportedOS": "windows|mac"
+}

@@ -19,11 +19,10 @@ COPY = {
     'medium': 'Medium',
     'low': 'Low',
     'command_tooltip': 'Save an STL or 3MF of a part, lying on the face you pick.',
-    'pick_face': 'Pick the flat face the part should lie on.',
+    'pick_face': 'Pick a flat face on a solid body. The part will lie on it.',
     'include_tooltip': 'Whole component takes everything visible in it. '
                        'For a body at the top level, that is the whole design.',
     'refinement_tooltip': 'How closely the triangles follow curves, as in Fusion\'s own export.',
-    'solid_body_only': 'Pick a flat face on a solid body.',
     'export_failed': 'Fusion couldn\'t export this part. Nothing was saved.',
     'unexpected_export': 'Fusion wrote a file this add-in can\'t turn. Nothing was saved.',
 }
