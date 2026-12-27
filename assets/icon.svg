@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img">
+  <title>STLOrientExport</title>
+  <desc>A part pushed down onto the print bed, resting on its picked face, which is orange.</desc>
+  <rect width="64" height="64" rx="14" fill="#192435"/>
+  <path fill="#DDE4EC" d="M12 36V16h12v8h28v12Z"/>
+  <path fill="#F5931E" d="M12 36h40v8H12Z"/>
+  <path fill="#8A9BB3" d="M8 48h48v4H8Z"/>
+  <path fill="#F5931E" d="M36 4h8v8h6L40 22 30 12h6Z"/>
+</svg>
