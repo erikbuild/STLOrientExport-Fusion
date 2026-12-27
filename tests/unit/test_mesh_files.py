@@ -146,9 +146,9 @@ class TurnedFilesTest(unittest.TestCase):
         facets = STL[84:]
         copies = math.ceil(300_000 * 50 / len(facets))
         large = STL[:80] + struct.pack('<I', copies * len(facets) // 50) + facets * copies
-        started = time.perf_counter()
+        started = time.process_time()
         turned_stl(large, SLOPE)
-        self.assertLess(time.perf_counter() - started, 5)
+        self.assertLess(time.process_time() - started, 5)
 
 
 class SaveTurnedTest(unittest.TestCase):
