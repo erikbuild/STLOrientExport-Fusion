@@ -162,7 +162,7 @@ check(controls_on_solid_tab() == before, '{}, stopping the add-in leaves the Sol
 - [x] Set `use_custom_panel` to `true` in the installed `config.json` of six add-ins. The Documentation Toolkit already has its own panel on.
 - [x] Start all seven and set each to run when Fusion starts. FusionTidy and Ultimate Backup ship with that off.
 - [x] Erik restarts Fusion, because that closes open designs.
-- [ ] Check after the restart:
+- [x] Check after the restart:
   - Fusion lists each of the seven once, from `API/AddIns`, running and set to start with Fusion. Nothing points into `~/Code`.
   - ERIKBUILD on Solid holds six pinned buttons: Export Face Down, Insert Seats, FusionTidy, Counterbore Bridging, Load the Construct and Run Backup. DOCUMENTATION holds its six. None of the twelve is in another panel.
   - A click on each ERIKBUILD button and on Configure Capture opens its window. Cancel each one. Voron Construct shows Erik's collections.
@@ -197,7 +197,7 @@ def remove_leftover_pin(panel_id, definition):
 - [x] Raise the versions: SolidInserts 1.0.1, FusionTidy 1.1.1, Counterbore Bridging 0.1-erikbuild.2, Voron Construct 0.5.17-erikbuild.2, Export Face Down 1.0.2, Documentation Toolkit 1.0.1. Build the zips.
 - [x] Install these zips in Erik's Fusion while the old pins are still there. Erik restarts Fusion once more, and the four doubles are gone from the toolbar as drawn.
 - [x] Remove from Erik's Fusion what the add-ins can't know about: Export Face Down's pin in UTILITIES › MAKE from before its first release, the pins of the test buttons, and the six entries into `~/Code` that Fusion kept in `JSLoadedScriptsinfo` (only while Fusion is closed).
-- [ ] After Erik's OK: merge, tag, push and publish. Erik gave it on 2026-12-27, together with task 11, which goes into the same releases.
+- [x] After Erik's OK: merge, tag, push and publish. Erik gave it on 2026-12-27, together with task 11, which goes into the same releases.
 
 ## Task 11: A button unpinned by hand stays unpinned
 
@@ -229,8 +229,8 @@ def remember_pin(control):
 
 - [x] In all seven, the in-Fusion check starts a copy of the add-in, unpins the test button, stops and starts the add-in, and expects the button in its panel but not pinned. Then it pins the button and expects it pinned after the next start. It fails first.
 - [x] Add the two functions, call `remember_pin` before the button is deleted in `stop()`, and pin the button only if there is no file. Put `*.unpinned` into `.gitignore`. The checks and all other suites pass.
-- [ ] Ultimate Backup becomes 1.3.1, with its changelog, `make test`, `make preflight` and the Codex review that repository asks for. The other versions stay as raised in task 10, because they aren't published yet.
-- [ ] Build the zips and install them in Erik's Fusion. The four buttons Erik unpinned get their files, because the running add-ins can't write them yet.
-- [ ] Quit Fusion and start it: the four are unpinned, the other eight pinned. Unpin another one in the toolbar, quit and start: it's unpinned. Pin it in the toolbar, quit and start: it's pinned.
-- [ ] Do the check after the restart from task 9.
-- [ ] Publish the seven releases, and compare each download with its zip.
+- [x] Ultimate Backup becomes 1.3.1, with its changelog, `make test`, `make preflight` and the Codex review that repository asks for. The other versions stay as raised in task 10, because they aren't published yet.
+- [x] Build the zips and install them in Erik's Fusion. The four buttons Erik unpinned get their files, because the running add-ins can't write them yet.
+- [x] Quit Fusion and start it: the four are unpinned, the other eight pinned. Unpin another one in the toolbar, quit and start: it's unpinned. Pin it in the toolbar, quit and start: it's pinned.
+- [x] Do the check after the restart from task 9.
+- [x] Publish the seven releases, and compare each download with its zip.
