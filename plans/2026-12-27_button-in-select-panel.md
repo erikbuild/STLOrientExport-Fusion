@@ -23,6 +23,6 @@ Read from Fusion 2707.1.38 with a script on 2026-12-27:
 - [ ] **Step 5: Restart the add-in in Fusion and run both test scripts.** Expected: `0 failed`.
 - [ ] **Step 6: Look at it in Fusion.** The button is a pinned large icon in Select on the Solid tab, and a click on it opens the dialog. ERIKBUILD keeps the other add-ins' buttons.
 - [ ] **Step 7: Update `README.md` and `SPEC.md`.**
-- [ ] **Step 8: Replace `LICENSE`** with the GPL v3 text from gnu.org, and say so in `README.md` and `SPEC.md`.
+- [x] **Step 8: Replace `LICENSE`** with the GPL v3 text from gnu.org, and say so in `README.md` and `SPEC.md`.
 
 Unit tests and lint stay clean throughout. Claude commits, but asks before merging or pushing.

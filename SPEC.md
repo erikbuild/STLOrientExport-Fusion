@@ -111,4 +111,4 @@ Also considered:
 2. **Should X and Y be centred?** The guess is no. 87 of the STLs in Voron Design's Cascade repo were written by a tool called "STL Orient and Export", and all 87 are centred. No published copy of that tool turned up. If the aim is to match it, centring is a small change.
 3. **Is Whole component worth having?** Without it there is one less setting, but parts like the MMU LCD cover would still go through Fusion's own export.
 4. **Names.** The button is Export Face Down. The add-in is STLOrientExport, after this folder.
-5. **Licence,** if it is published: MIT with Commons Clause, as in FusionTidy.
+5. **Licence:** GPL v3, as Erik decided on 2026-12-27.

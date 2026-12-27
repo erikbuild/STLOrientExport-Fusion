@@ -69,4 +69,4 @@ The two scripts whose names end in `Spike` record how Fusion itself exports. Wha
 
 ## License
 
-STLOrientExport is distributed under the [MIT License with the Commons Clause](LICENSE).
+Copyright © 2026 Erik Reynolds. STLOrientExport is licensed under the [GNU General Public License, version 3](LICENSE).
