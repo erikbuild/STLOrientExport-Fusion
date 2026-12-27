@@ -8,7 +8,7 @@ Fusion exports a part in the position it was modelled in, which often isn't the 
 
 ## Install
 
-1. [Download STLOrientExport-1.0.1.zip](https://github.com/erikbuild/STLOrientExport-Fusion/releases/download/v1.0.1/STLOrientExport-1.0.1.zip) and unzip it.
+1. [Download STLOrientExport-1.0.2.zip](https://github.com/erikbuild/STLOrientExport-Fusion/releases/download/v1.0.2/STLOrientExport-1.0.2.zip) and unzip it.
 2. Copy the `STLOrientExport` folder from it into Fusion's add-ins folder. Copy the folder itself, not just the files in it.
 
    | OS | Add-ins folder |
@@ -22,7 +22,7 @@ Fusion exports a part in the position it was modelled in, which often isn't the 
 
 **Export Face Down** is now in the **Select** panel on the **Solid** tab. Fusion shows the same panel on most of the other design tabs, so the button is there too.
 
-To put the button in its own toolbar panel instead, **ERIKBUILD** on the **Solid** tab, set `use_custom_panel` to `true` in `STLOrientExport/config.json` and restart the add-in.
+To put the button in its own toolbar panel instead, **ERIKBUILD** on the **Solid** tab, set `use_custom_panel` to `true` in `STLOrientExport/config.json` and restart the add-in. An update replaces that file, so set it again afterwards.
 
 To run the add-in from a clone of this repository, link the clone's `STLOrientExport` folder with the **+** button in **Utilities › Add-Ins** instead of copying it.
 
