@@ -52,7 +52,7 @@ The message at the bottom only appears when something is below the picked face.
 
 | | Choice | Why |
 |---|---|---|
-| Turning † | The smallest turn that points the face down, measured in the part's own component. A face that already points down isn't turned. One that points straight up is flipped around X. | Parts modelled square to the axes stay square to the bed. |
+| Turning † | The smallest turn that points the face down, measured in the part's own component. A face that already points down isn't turned. One that points straight up, give or take 0.06°, is flipped around X first. | Parts modelled square to the axes stay square to the bed. |
 | X and Y † | Left as they are after the turn, not centred. | PrusaSlicer 3 centres each part it loads. When it combines several STLs into one multi-colour object, it uses the positions in the files, so centring each file would pull the pieces apart. |
 | Include † | **This body**, or **Whole component** with everything visible in it. For a body at the top level, that is the whole design. Starts on This body. | Two of the Fusion 3MFs in Prusawire hold several bodies: the TFT50 cover has 11 and the MMU LCD cover has 12. |
 | Format † | Starts on STL, always binary. | 198 of the 224 STL and 3MF files in Prusawire are STLs. |
