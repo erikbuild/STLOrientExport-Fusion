@@ -1,5 +1,5 @@
 # ABOUTME: End-to-end Fusion test for the running STLOrientExport add-in: finds its button, works the Export Face Down
-# ABOUTME: dialog while a person answers its three Save dialogs, and checks the note, the saved files and one Undo.
+# ABOUTME: dialog and checks file exports, a slicer export with the network replaced, and one Undo.
 import importlib
 import os
 import sys
@@ -49,11 +49,15 @@ def files_in(folder):
 
 
 def check_saved(path, below, own_export):
-    """Checks that a saved part lies on slope, reaches as far below it as expected, and has as many
+    with open(path, 'rb') as file:
+        check_mesh(path, file.read(), below, own_export)
+
+
+def check_mesh(path, data, below, own_export):
+    """Checks that an exported part lies on slope, reaches as far below it as expected, and has as many
     triangles as Fusion's own export of it."""
     extension = os.path.splitext(path)[1]
-    with open(path, 'rb') as file:
-        triangles = support.triangles_in(file.read(), extension)
+    triangles = support.triangles_in(data, extension)
     area, expected = mesh_reading.resting_area(triangles), support.BLOCK_FACES['slope'].area
     lowest = mesh_reading.extents(triangles)[2][0]
     check(close(area, expected, expected / 1000) and close(lowest, -below, 0.001),
@@ -63,7 +67,7 @@ def check_saved(path, below, own_export):
     check(len(triangles) == own_count, 'it has {} triangles, and Fusion\'s own export {}'.format(len(triangles), own_count))
 
 
-def steps(design, bracket, surface, modules, folder):
+def steps(design, bracket, surface, modules, folder, sent):
     ui = adsk.core.Application.get().userInterface
     timeline = design.timeline.count
     slope = bracket.face('slope', bracket.second)
@@ -76,6 +80,8 @@ def steps(design, bracket, surface, modules, folder):
     check(len(pinned) == 1, 'the button is pinned in one panel on the Solid tab: {}'.format(pinned))
     driver.open(surface.faces.item(0))
     check((yield lambda: driver.is_open), 'Export Face Down opens')
+    check(driver.input('destination').selectedItem.name == 'Save to file' and not driver.input('slicer_setup').isVisible,
+          'the first export offers Save to file with the PrusaSlicer controls hidden')
     yield support.pause(1)  # Fusion hands over an earlier selection after the dialog opens.
     check(faces_picked() == 0 and note() is None, 'a face of a surface body selected first isn\'t used: {} picked, '
                                                   'the note is {!r}'.format(faces_picked(), note()))
@@ -126,6 +132,25 @@ def steps(design, bracket, surface, modules, folder):
     refinements = [module.remembered['refinement'] for module in modules]
     check(set(refinements) == {'Low'}, 'being interrupted changes no settings: refinement {}'.format(refinements))
 
+    driver.open(slope)
+    check((yield lambda: driver.is_open and faces_picked() == 1), 'the dialog opens for a slicer export')
+    choose('format', '3MF')
+    choose('destination', 'PrusaSlicer')
+    check((yield lambda: driver.input('slicer_setup').isVisible), 'choosing PrusaSlicer shows its setup')
+    key = driver.input('slicer_setup').children.itemById('api_key')
+    check(key.isPassword and not key.value, 'the key field is masked and starts empty')
+    check(driver.press_ok(), 'Export pressed with PrusaSlicer selected')
+    yield CMD_ID
+    check((yield lambda: sent and all(module._delivery is None for module in modules)),
+          'the worker delivered the model and Fusion received the completion event')
+    check(len(sent) == 1, 'the slicer received exactly one file')
+    if sent:
+        path, data = sent[0]
+        check(os.path.basename(path) == 'Bracket.3mf' and not os.path.exists(os.path.dirname(path)),
+              'the slicer got the component name and its temporary folder was removed')
+        support.attempt(check_mesh, path, data, below_slope.below_component, low_3mf)
+    check(files_in(folder) == ['Block.stl', 'Bracket.3mf'], 'the Save folder still has the same two files')
+
     check(design.timeline.count == timeline, 'exporting leaves the timeline at {} (now {})'.format(
         timeline, design.timeline.count))
     ui.commandDefinitions.itemById('UndoCommand').execute()
@@ -134,11 +159,31 @@ def steps(design, bracket, surface, modules, folder):
                                                  'to undo ({} -> {})'.format(timeline, design.timeline.count))
 
 
-def start_with_settings(modules, folder):
-    """Gives the running add-in the settings of a fresh start, and folder to save in."""
-    for module in modules:
-        _settings_before.append((module, dict(module.remembered)))
-        module.remembered.update(include='This body', format='STL', refinement='High', folder=folder)
+def isolated_steps(design, bracket, surface, modules, folder):
+    """Start in file mode and intercept the handoff so tests never modify an open slicer project."""
+    sent = []
+
+    def receive(path, config, key, stopped):
+        with open(path, 'rb') as file:
+            sent.append((path, file.read()))
+
+    try:
+        for module in modules:
+            _settings_before.append((module, dict(module.remembered), module.send_model, module._connected))
+            module.send_model = receive
+            module.remembered.update(include='This body', format='STL', refinement='High',
+                                     destination='Save to file', folder=folder)
+        yield from steps(design, bracket, surface, modules, folder, sent)
+    finally:
+        restore_settings()
+
+
+def restore_settings():
+    for module, settings, send_model, connected in _settings_before:
+        module.remembered.update(settings)
+        module.send_model = send_model
+        module._connected = connected
+    _settings_before.clear()
 
 
 def run(context):
@@ -156,8 +201,7 @@ def run(context):
         bracket = support.build_bracket(design)
         surface = support.sheet(design.rootComponent, 30, -35, 10)
         app.userInterface.messageBox(INSTRUCTIONS.format(folder), 'STLOrientExport end-to-end test')
-        start_with_settings(modules, folder)
-        driver.start(steps(design, bracket, surface, modules, folder))
+        driver.start(isolated_steps(design, bracket, surface, modules, folder))
     except Exception:
         check(False, 'test run raised:\n{}'.format(traceback.format_exc()))
         support.report(TAG)
@@ -167,8 +211,6 @@ def run(context):
 def stop(context):
     try:
         driver.stop()
-        for module, settings in _settings_before:
-            module.remembered.update(settings)
-        _settings_before.clear()
+        restore_settings()
     except Exception:
         support.log(TAG, 'stop raised:\n{}'.format(traceback.format_exc()))

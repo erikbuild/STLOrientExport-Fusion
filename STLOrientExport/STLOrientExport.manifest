@@ -4,9 +4,9 @@
     "id": "STLOrientExport",
     "author": "Erik Reynolds (erikbuild)",
     "description": {
-        "": "Save an STL or 3MF of a part, lying on the face you pick."
+        "": "Lay a part on the face you pick and save it or send it to PrusaSlicer."
     },
-    "version": "1.0.2",
+    "version": "1.1.0",
     "runOnStartup": true,
     "supportedOS": "windows|mac"
 }

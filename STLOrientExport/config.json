@@ -1,5 +1,7 @@
 {
     "use_custom_panel": false,
     "panel_id": "CustomPlugins_Panel",
-    "panel_name": "ERIKBUILD"
+    "panel_name": "ERIKBUILD",
+    "prusaslicer_port": 16193,
+    "prusaslicer_path": ""
 }

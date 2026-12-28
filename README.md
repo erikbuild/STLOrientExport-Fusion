@@ -2,14 +2,14 @@
 
 <img src="assets/icon.svg" width="96" alt="A part pushed down onto a print bed, with its bottom face in orange">
 
-Save a part from Autodesk Fusion as an STL or 3MF that already lies on the face you pick.
+Lay a part from Autodesk Fusion on the face you pick. Save an STL or 3MF, or send it straight to PrusaSlicer.
 
 Fusion exports a part in the position it was modelled in, which often isn't the way it should be printed. With **Export Face Down** you pick the flat face that goes on the print bed. In the saved file that face points down and lies at Z=0, so the part comes into your slicer the right way up. Your design isn't changed.
 
 ## Install
 
-1. [Download STLOrientExport-1.0.2.zip](https://github.com/erikbuild/STLOrientExport-Fusion/releases/download/v1.0.2/STLOrientExport-1.0.2.zip) and unzip it.
-2. Copy the `STLOrientExport` folder from it into Fusion's add-ins folder. Copy the folder itself, not just the files in it.
+1. For direct export to PrusaSlicer, use the [STLOrientExport folder in this checkout](STLOrientExport/) or the 1.1.0 zip. The [published 1.0.2 zip](https://github.com/erikbuild/STLOrientExport-Fusion/releases/download/v1.0.2/STLOrientExport-1.0.2.zip) only supports saving files.
+2. Unzip the download if needed. Copy the entire `STLOrientExport` folder into Fusion's add-ins folder. If updating, stop the add-in first and keep a copy of any custom settings in `config.json`.
 
    | OS | Add-ins folder |
    | --- | --- |
@@ -38,12 +38,27 @@ To run the add-in from a clone of this repository, link the clone's `STLOrientEx
    | **Include** | **This body**, or **Whole component** with everything visible in it. For a body at the top level, that is the whole design. |
    | **Format** | **STL** or **3MF**. A 3MF keeps the names and colours of the bodies. |
    | **Refinement** | **High**, **Medium** or **Low**: how closely the triangles follow curves, as in Fusion's own export. |
+   | **Destination** | **Save to file** (default) or [**PrusaSlicer**](#send-to-prusaslicer). |
 
-3. Choose where to save the file. The suggested name is the body's, or the component's when the body still has a default name such as `Body1`.
+3. For **Save to file**, choose a folder and name. For **PrusaSlicer**, the part goes straight to the selected bed. Both use the body's name, or the component's when the body still has a default name such as `Body1`.
 
 If something is below the face you picked, the dialog says how far down it goes. You can still export, but in a slicer the part will stand on its lowest point, not on that face.
 
-The settings and the folder stay as you last used them until Fusion closes.
+The settings, including the destination, stay as you last used them until Fusion closes. Sending a part leaves your last Save folder alone.
+
+## Send to PrusaSlicer
+
+Use [PrusaSlicer 3.0.0-beta1](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_3.0.0-beta1) or newer on the same computer. Set it up once.
+
+1. In PrusaSlicer, open **Preferences › Services › MCP server**. Turn on **Enable MCP server**, leave **Require API key** on and click **Copy** beside the API key. Close Preferences and select the bed you want to use.
+2. In Fusion, pick a face in **Export Face Down** and choose **Destination › PrusaSlicer**. Paste the key under **PrusaSlicer setup** and click **Export**.
+3. After a successful import, the add-in stores the key in macOS Keychain or Windows Credential Manager. Leave the field blank next time. If you change the key in PrusaSlicer, paste the replacement here once.
+
+The add-in connects locally, starts PrusaSlicer if needed, and imports the geometry into the current project with its existing print settings. Fusion stays available during the transfer and confirms the import in the status bar. Each export adds a new copy. PrusaSlicer may arrange bodies from a multi-body 3MF separately.
+
+The add-in removes its temporary file after the transfer. For **Reload from disk** or a permanent copy, use **Save to file**. If Fusion can't confirm an import, check the bed before sending again.
+
+If you changed the MCP port, set `prusaslicer_port` in [config.json](STLOrientExport/config.json) to match (default `16193`). If automatic startup can't find PrusaSlicer, set `prusaslicer_path` to the full path of its macOS `.app` or Windows `.exe`, or start it yourself. Restart the add-in after editing this file. Keep the key out of this file.
 
 ## What is in the file
 
@@ -58,11 +73,11 @@ The settings and the folder stay as you last used them until Fusion closes.
 
 - One part at a time.
 - Flat faces on solid bodies only. Surface bodies and mesh bodies can't be exported.
-- Tested in Fusion 2707.1.38 on macOS. It should work on Windows too, but hasn't been tried there.
+- File export was tested in Fusion 2707.1.38 on macOS. Direct import was tested against PrusaSlicer 3.0.0-beta1's MCP server on macOS. The new dialog still needs an in-Fusion check. Windows hasn't been tested yet.
 
 ## Test
 
-The unit tests cover the turn, the STL and 3MF files, file names and messages. They need Python 3.12 or later:
+The unit tests cover the turn, the STL and 3MF files, names, messages, the command and the MCP exchange. They run a local test server and use dummy keys. Run them with Python 3.12 or later.
 
 ```sh
 python3 -m unittest discover -s tests/unit -v
@@ -71,7 +86,7 @@ python3 -m unittest discover -s tests/unit -v
 The Fusion tests run inside Fusion. Link each folder in **Utilities › Add-Ins › Scripts and Add-Ins** with **+**, run it and read the PASS/FAIL lines in the Text Commands palette. The log and the files they save are also in `tests/fusion/output`.
 
 - `tests/fusion/STLOrientExportIntegrationTest` exports a test part with the add-in's code, checks the saved files, and checks which panel the button goes in. Open a saved design with a linked component first.
-- `tests/fusion/STLOrientExportCommandTest` drives the running add-in's **Export Face Down** command end to end. Press **Save** in the first two Save dialogs and **Cancel** in the third.
+- `tests/fusion/STLOrientExportCommandTest` drives the running add-in's **Export Face Down** command. Press **Save** in the first two Save dialogs and **Cancel** in the third. It also checks the temporary 3MF and cleanup with the network call replaced, so it leaves your PrusaSlicer projects alone.
 
 The two scripts whose names end in `Spike` record how Fusion itself exports. What they found is in the [plan](plans/2026-12-26_export-face-down.md#findings).
 

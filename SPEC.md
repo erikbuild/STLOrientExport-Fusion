@@ -2,11 +2,13 @@
 
 **Status:** approved by Erik on 2026-12-26, including the guesses under To confirm. Items marked † were Claude's choices.
 
+On 2026-12-28 Erik requested direct export to PrusaSlicer through MCP. The original file export remains the default.
+
 ## Purpose
 
 Fusion exports a part in whatever position it was modelled in, and its export has no way to choose which side goes on the print bed. In the Prusawire repo, 20 of the 24 3MFs and 67 of the 189 STLs that Fusion wrote don't rest on Z=0.
 
-This add-in puts a button in Fusion's ribbon. Click it, pick the face the part should be printed on, and save an STL or 3MF that is already lying on that face.
+This add-in puts a button in Fusion's ribbon. Click it, pick the face the part should be printed on, and save the oriented STL or 3MF or send it directly to PrusaSlicer.
 
 ## What Erik asked for
 
@@ -19,7 +21,7 @@ This add-in puts a button in Fusion's ribbon. Click it, pick the face the part s
 1. Click **Export Face Down** †. If a face is already selected, it is used.
 2. Pick a flat face on a solid body. Curved faces can't be picked.
 3. Check the settings and click **Export**.
-4. Choose where to save. The Save dialog suggests a file name. The file is written and nothing else pops up †.
+4. **Save to file** offers a suggested file name and a choice of folder. **PrusaSlicer** adds the part to the selected bed without a Save dialog.
 
 ```
 ┌─ EXPORT FACE DOWN ───────────────────────────┐
@@ -27,6 +29,7 @@ This add-in puts a button in Fusion's ribbon. Click it, pick the face the part s
 │  Include         This body                ▾  │
 │  Format          STL                      ▾  │
 │  Refinement      High                     ▾  │
+│  Destination     Save to file             ▾  │
 │                                              │
 │  3.00 mm of this part is below the face      │
 │  you picked, so it won't rest on that face.  │
@@ -60,7 +63,7 @@ The message at the bottom only appears when something is below the picked face.
 | File name † | The body's name. If that is still a default like `Body1`, the component's name. For a body at the top level, the design's name without its version number. A whole component uses the component's name. | In 20 of the 24 Fusion 3MFs in Prusawire, every body still has a default name. |
 | Something below the picked face † | The dialog says how far down it goes. Export still works. | PrusaSlicer 3 stands a part on its lowest point, so the part won't rest on the picked face. |
 | Turning a 3MF † | The turn goes into the coordinates themselves. The preview picture inside the file still shows the part as modelled. | A slicer's "reset rotation" can't undo it. |
-| Remembered settings † | Include, format, refinement and folder stay as last used until Fusion closes. | Exporting several parts in a row. |
+| Remembered settings † | Include, format, refinement, destination and folder stay as last used until Fusion closes. Sending to PrusaSlicer leaves the Save folder alone. | Exporting several parts in a row. |
 | Button location | A pinned large icon in the Select panel on the Solid tab. Fusion shows the same panel on most of the other design tabs. With `use_custom_panel` turned on in `config.json`, the ERIKBUILD panel on the Solid tab instead. | Erik's choice on 2026-12-27. The switch is the one FusionTidy and CounterboreBridging have, but off by default. |
 | Unpinned button | A button unpinned by hand stays unpinned when Fusion restarts. An update may pin it again. | Erik's choice on 2026-12-27. |
 | Starts with Fusion † | Yes. | The same as SolidInserts. |
@@ -73,6 +76,14 @@ Also considered:
 
 - **The add-in builds the file itself** from the triangles Fusion's API provides. There is no temporary file, but the add-in would need its own STL and 3MF writers. It would also have to match Fusion's refinement, join the triangles into a closed mesh and add the colours back.
 - **Turn a copy inside the design,** export the copy and delete it. Fusion does all the file work, but this breaks requirement 3 and leaves a mess in the design if anything fails halfway.
+
+## Direct import into PrusaSlicer
+
+Fusion's [native 3D Print export](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/STLExport_Sample.htm) historically passed a temporary file to the selected utility. Users who wrote custom utilities reported a [filename argument on Windows](https://forums.autodesk.com/t5/fusion-360-ideastation-archived/allow-arguments-to-3d-print-utility/idi-p/7215252) and an [Open Documents event on macOS](https://forums.autodesk.com/t5/fusion-support-forum/solution-for-using-more-than-one-slicer-software-mac-os-only/m-p/13010462). The API has no documented step to turn that file before delivery or to confirm the slicer imported it.
+
+For both destinations, Fusion exports with `sendToPrintUtility` disabled. The add-in turns the same mesh as usual. For PrusaSlicer it puts the result in a temporary folder and sends the absolute path to [PrusaSlicer 3.0.0-beta1's `import_models` tool](https://github.com/prusa3d/PrusaSlicer/blob/version_3.0.0-beta1/src/slic3r-shared/src/Slic3r/App/Mcp/ProjectToolGroup.cpp#L233-L249). This adds geometry to the current project, keeps its print settings and disables unit guessing. PrusaSlicer arranges the added objects.
+
+The worker connects to the local MCP server, launching the slicer without a document if needed. It checks the version and selected bed, sends the import once, and waits for object IDs before reporting success. It cleans up the temporary folder on success or failure. If confirmation is lost, the user is told to check the bed first. The API key goes in the operating system's password store after a successful import.
 
 ## Constraints
 
@@ -87,7 +98,7 @@ Also considered:
 - Centring, arranging or rotating a part on the bed beyond laying it on its face.
 - Surface bodies and mesh bodies.
 - ASCII STL, OBJ, and custom refinement numbers.
-- Opening the file in a slicer.
+- Sending to other slicers, slicing the part or starting a print.
 
 ## How it is checked
 

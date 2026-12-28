@@ -76,7 +76,7 @@ def run(context):
     try:
         _ui = adsk.core.Application.get().userInterface
         config = load_config()
-        definition = command.create_definition(_ui)
+        definition = command.create_definition(_ui, config)
 
         panel = None
         if config.get('use_custom_panel'):

@@ -2,15 +2,16 @@ STLOrientExport for Autodesk Fusion
 ===================================
 
 This add-in puts an Export Face Down button in Fusion. Pick the flat face a
-part should be printed on, and it saves an STL or 3MF that already lies on
-that face.
+part should be printed on, then save an STL or 3MF or send it straight to
+PrusaSlicer.
 
 
 To install it
 -------------
 
-1. Copy the STLOrientExport folder from this download into Fusion's add-ins
-   folder. Copy the folder itself, not just the files in it.
+1. Copy the entire STLOrientExport folder from this download into Fusion's
+   add-ins folder. If updating, stop the add-in first and keep a copy of
+   any custom settings in config.json.
 
    macOS:    ~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/
              In the Finder, choose Go > Go to Folder and paste that path.
@@ -30,11 +31,31 @@ Export Face Down is now in the Select panel, near the right end of the Solid
 tab.
 
 
+To send a part to PrusaSlicer
+-----------------------------
+
+1. In PrusaSlicer 3.0.0-beta1 or newer, open Preferences > Services >
+   MCP server. Turn on Enable MCP server and keep Require API key on.
+   Copy the API key, close Preferences and select a print bed.
+2. In Export Face Down, choose PrusaSlicer as the destination. Paste the
+   key under PrusaSlicer setup and press Export. After a successful import
+   the key is saved in macOS Keychain or Windows Credential Manager.
+   Leave the field blank next time.
+
+Each export adds a copy to the selected bed. For a permanent file or
+Reload from disk, choose Save to file.
+
+The default MCP port is 16193. If needed, set prusaslicer_port or the full
+prusaslicer_path to the .app or .exe in config.json and restart the add-in.
+
+
 To remove it
 ------------
 
 Turn off its Run switch and delete the STLOrientExport folder from the add-ins
-folder.
+folder. To remove a saved key, delete STLOrientExport.PrusaSlicer.16193
+from Keychain Access or Credential Manager. Substitute your MCP port if
+you changed it.
 
 
 How to use it, and what it can't do:
