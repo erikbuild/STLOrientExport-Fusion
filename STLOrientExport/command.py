@@ -1,5 +1,6 @@
 # ABOUTME: The Export Face Down command: a dialog that takes a flat face and the export settings, says when the
 # ABOUTME: part won't rest on that face, and saves the part or sends it to PrusaSlicer.
+import json
 import os
 import tempfile
 import threading
@@ -22,12 +23,13 @@ EXTENSIONS = {message('stl'): '.stl', message('3mf'): '.3mf'}
 REFINEMENTS = {message('high'): adsk.fusion.MeshRefinementSettings.MeshRefinementHigh,
                message('medium'): adsk.fusion.MeshRefinementSettings.MeshRefinementMedium,
                message('low'): adsk.fusion.MeshRefinementSettings.MeshRefinementLow}
-SETTINGS = ('include', 'format', 'refinement', 'destination')
+SETTINGS = ('include', 'format', 'refinement')
 NOTED_DEPTH_MM = 0.005  # Anything less would read 0.00 mm.
 
 # What the dialogs start with: the settings and the folder used last, until Fusion closes.
-remembered = {'include': message('this_body'), 'format': message('stl'), 'refinement': message('high'),
-              'destination': message('save_to_file'), 'folder': ''}
+DEFAULTS = {'include': message('this_body'), 'format': message('3mf'), 'refinement': message('high'),
+            'destination': message('save_to_file'), 'folder': ''}
+remembered = DEFAULTS.copy()
 
 _handlers = []
 _command_handlers = []
@@ -71,7 +73,11 @@ def add_inputs(inputs):
     add_dropdown(inputs, 'include', INCLUDES).tooltip = message('include_tooltip')
     add_dropdown(inputs, 'format', EXTENSIONS)
     add_dropdown(inputs, 'refinement', REFINEMENTS).tooltip = message('refinement_tooltip')
-    add_dropdown(inputs, 'destination', DESTINATIONS).tooltip = message('destination_tooltip')
+    row = inputs.addBrowserCommandInput('destination', message('destination_label'),
+                                        os.path.join(RESOURCES, 'destination.html'), 28, 28)
+    row.maximumHeight = row.minimumHeight
+    row.isEnabled = False
+    row.tooltip = message('destination_tooltip')
     setup = inputs.addGroupCommandInput('slicer_setup', message('slicer_setup'))
     setup.isEnabledCheckBoxDisplayed = False
     setup.isExpanded = not _connected
@@ -132,15 +138,18 @@ def ask_replace(name):
     return answer == adsk.core.DialogResults.DialogYes
 
 
-def export_from_dialog(inputs):
+def export_from_dialog(inputs, destination):
     """Use the same turned mesh for either destination. Only file exports change the Save folder."""
+    if destination not in DESTINATIONS:
+        raise ExportError(message('destination_unavailable'))
+    remembered['destination'] = destination
     for setting in SETTINGS:
         remembered[setting] = chosen(inputs, setting)
     face, whole_component = picked_face(inputs), includes_whole_component(inputs)
     extension = EXTENSIONS[remembered['format']]
     refinement = REFINEMENTS[remembered['refinement']]
     name = suggested_file_name(face, whole_component, extension)
-    if remembered['destination'] == message('prusaslicer'):
+    if destination == message('prusaslicer'):
         setup = adsk.core.GroupCommandInput.cast(inputs.itemById('slicer_setup'))
         key = adsk.core.StringValueCommandInput.cast(setup.children.itemById('api_key')).value.strip()
         export_to_slicer(face, whole_component, extension, refinement, name, key)
@@ -211,7 +220,8 @@ class SlicerDelivery(adsk.core.CustomEventHandler):
         if self.stopped.is_set():
             return
         self.stop()
-        _connected = not (self.failure or self.warning)
+        if not self.failure:
+            _connected = True
         ui = self.app.userInterface
         if self.failure or self.warning:
             ui.messageBox(self.failure or self.warning, message('command_name'))
@@ -240,10 +250,14 @@ class CommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
             command.okButtonText = message('export_button')
             command.isExecutedWhenPreEmpted = False  # Otherwise starting another command would export.
             add_inputs(command.commandInputs)
+            command.setDialogSize(270, 0)  # Fit the visible inputs so the destination row stays one line high.
             _command_handlers.clear()
+            destination = DestinationHandler(command.commandInputs.itemById('slicer_setup'))
             for event, handler in ((command.preSelect, PreSelectHandler()),
                                    (command.inputChanged, InputChangedHandler()),
-                                   (command.execute, ExecuteHandler())):
+                                   (command.incomingFromHTML, destination),
+                                   (command.validateInputs, ValidateInputsHandler()),
+                                   (command.execute, ExecuteHandler(destination))):
                 event.add(handler)
                 _command_handlers.append(handler)
         except Exception:
@@ -266,19 +280,48 @@ class InputChangedHandler(adsk.core.InputChangedEventHandler):
         try:
             if args.input.id in ('bottom_face', 'include'):
                 refresh_note(args.inputs)
-            elif args.input.id == 'destination':
-                setup = args.inputs.itemById('slicer_setup')
-                setup.isVisible = chosen(args.inputs, 'destination') == message('prusaslicer')
         except Exception:
             show_unexpected_error()
+
+
+class DestinationHandler(adsk.core.HTMLEventHandler):
+    """Keep the choice local to this dialog until Export is pressed."""
+
+    def __init__(self, setup):
+        super().__init__()
+        self.setup = setup
+        self.selected = None
+
+    def notify(self, args):
+        if args.action != 'destination':
+            return
+        try:
+            if args.data in DESTINATIONS:
+                self.selected = args.data
+            elif not self.selected:
+                self.selected = remembered['destination']
+            self.setup.isVisible = self.selected == message('prusaslicer')
+            args.returnData = json.dumps({'choices': DESTINATIONS, 'selected': self.selected})
+            args.browserCommandInput.isEnabled = True
+        except Exception:
+            show_unexpected_error()
+
+
+class ValidateInputsHandler(adsk.core.ValidateInputsEventHandler):
+    def notify(self, args):
+        args.areInputsValid = args.inputs.itemById('destination').isEnabled
 
 
 class ExecuteHandler(adsk.core.CommandEventHandler):
     """Exports when Export is pressed."""
 
+    def __init__(self, destination):
+        super().__init__()
+        self.destination = destination
+
     def notify(self, args):
         try:
-            export_from_dialog(args.command.commandInputs)
+            export_from_dialog(args.command.commandInputs, self.destination.selected)
         except ExportError as error:
             args.executeFailed = True
             args.executeFailedMessage = str(error)

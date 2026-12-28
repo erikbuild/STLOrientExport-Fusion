@@ -1,0 +1,59 @@
+<!-- ABOUTME: Displays the two export destinations as one labeled, single-select row in Fusion. -->
+<!-- ABOUTME: Shares only the destination with the command, leaving export and cancellation to Fusion. -->
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Destination</title>
+<style>
+    body {
+        margin: 1px;
+        display: flex;
+        font: 12px -apple-system, "Segoe UI", sans-serif;
+        user-select: none;
+    }
+    label { position: relative; flex: 1 0 auto; cursor: pointer; }
+    input { position: absolute; opacity: 0; }
+    span {
+        display: block;
+        line-height: 24px;
+        text-align: center;
+        border: 1px solid #b8b8b8;
+        color: #333;
+        background: #fff;
+    }
+    label:first-child span { border-radius: 4px 0 0 4px; }
+    label:last-child span { border-radius: 0 4px 4px 0; margin-left: -1px; }
+    label:hover span { background: #edf7fc; }
+    input:checked + span { position: relative; z-index: 1; color: white; border-color: #006eaf; background: #0078bb; }
+    input:focus-visible + span { outline: 2px solid currentColor; outline-offset: -4px; }
+    @media (prefers-color-scheme: dark) {
+        span { background: #373737; color: #eee; border-color: #777; }
+        label:hover span { background: #475461; }
+    }
+</style>
+<body>
+    <label><input type="radio" name="destination"><span></span></label>
+    <label><input type="radio" name="destination"><span></span></label>
+    <script>
+        async function selectDestination(name) {
+            const response = await adsk.fusionSendData('destination', name);
+            const {choices, selected} = JSON.parse(response);
+            document.querySelectorAll('input').forEach((button, index) => {
+                button.value = choices[index];
+                button.nextElementSibling.textContent = button.value;
+                button.checked = button.value === selected;
+            });
+        }
+        function connect() {
+            // Fusion installs its bridge after the page loads.
+            if (window.adsk?.fusionSendData) {
+                selectDestination('');
+            } else {
+                requestAnimationFrame(connect);
+            }
+        }
+        window.addEventListener('load', connect);
+        document.addEventListener('change', event => selectDestination(event.target.value));
+    </script>
+</body>
+</html>

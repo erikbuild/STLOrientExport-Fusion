@@ -15,12 +15,14 @@ TEMPLATES = {
     'stl': 'STL',
     '3mf': '3MF',
     'destination_label': 'Destination',
-    'save_to_file': 'Save to file',
-    'prusaslicer': 'PrusaSlicer',
+    'save_to_file': 'File',
+    'prusaslicer': 'PrusaSlicer3',
+    'destination_unavailable': 'Choose File or PrusaSlicer3 in Destination before exporting. '
+                               'If the buttons are missing, check that destination.html is installed.',
     'destination_tooltip': 'PrusaSlicer adds the part to the selected bed and keeps the current print settings.',
     'slicer_setup': 'PrusaSlicer setup',
-    'slicer_help': 'In PrusaSlicer 3 Preferences, open Services and enable the MCP server. Paste its API key once, '
-                   'then leave this field blank to use the saved key.',
+    'slicer_help': 'In PrusaSlicer, enable MCP in Preferences › Services. '
+                   'Paste the key once, then leave it blank.',
     'api_key': 'API key',
     'api_key_tooltip': 'The key is saved in macOS Keychain or Windows Credential Manager after a successful import. '
                        'Paste a new key here to replace it.',
@@ -43,7 +45,7 @@ TEMPLATES = {
     'slicer_error': 'PrusaSlicer couldn’t complete the request. {reason}',
     'slicer_warning': 'PrusaSlicer imported the part with a warning.\n{reason}',
     'slicer_unconfirmed': 'PrusaSlicer didn’t confirm the import. Check the bed before exporting again.',
-    'slicer_failed': 'Couldn’t send the part to PrusaSlicer. Check PrusaSlicer setup or choose Save to file.',
+    'slicer_failed': 'Couldn’t send the part to PrusaSlicer. Check PrusaSlicer setup or select File.',
     'file_type': '{format} files (*{extension})',
     'refinement_label': 'Refinement',
     'refinement_tooltip': 'How closely the triangles follow curves, as in Fusion\'s own export.',

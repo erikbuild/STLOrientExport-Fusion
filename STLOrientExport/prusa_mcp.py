@@ -83,7 +83,7 @@ class PrusaSlicer:
     def initialize(self):
         result = self._post('initialize', {
             'protocolVersion': PROTOCOL, 'capabilities': {},
-            'clientInfo': {'name': 'STLOrientExport', 'version': '1.1.0'},
+            'clientInfo': {'name': 'STLOrientExport', 'version': '1.2.0'},
         })
         server = result['serverInfo']
         version = version_number(server['version'])

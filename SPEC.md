@@ -20,16 +20,16 @@ This add-in puts a button in Fusion's ribbon. Click it, pick the face the part s
 
 1. Click **Export Face Down** †. If a face is already selected, it is used.
 2. Pick a flat face on a solid body. Curved faces can't be picked.
-3. Check the settings and click **Export**.
-4. **Save to file** offers a suggested file name and a choice of folder. **PrusaSlicer** adds the part to the selected bed without a Save dialog.
+3. Choose one format from the dropdown and one destination from the two labelled buttons. The selected destination is highlighted. **Cancel** discards changes to the command.
+4. Click **Export**. **File** offers a suggested file name and a choice of folder. **PrusaSlicer3** adds one copy to the selected bed without a Save dialog.
 
 ```
 ┌─ EXPORT FACE DOWN ───────────────────────────┐
 │  Bottom face     1 selected                  │
 │  Include         This body                ▾  │
-│  Format          STL                      ▾  │
+│  Format          3MF                      ▾  │
 │  Refinement      High                     ▾  │
-│  Destination     Save to file             ▾  │
+│  Destination     [ File ][ PrusaSlicer3 ]    │
 │                                              │
 │  3.00 mm of this part is below the face      │
 │  you picked, so it won't rest on that face.  │
@@ -38,7 +38,7 @@ This add-in puts a button in Fusion's ribbon. Click it, pick the face the part s
 └──────────────────────────────────────────────┘
 ```
 
-The message at the bottom only appears when something is below the picked face.
+The message at the bottom only appears when something is below the picked face. **File** is the initial destination. **PrusaSlicer3** reveals **PrusaSlicer setup**, which starts expanded until the first successful send of each Fusion session. It then starts collapsed and can be expanded to replace a key.
 
 ## Requirements
 
@@ -58,7 +58,7 @@ The message at the bottom only appears when something is below the picked face.
 | Turning † | The smallest turn that points the face down, measured in the part's own component. A face that already points down isn't turned. One that points straight up, give or take 0.06°, is flipped around X first. | Parts modelled square to the axes stay square to the bed. |
 | X and Y † | Left as they are after the turn, not centred. | PrusaSlicer 3 centres each part it imports. When it combines several STLs into one multi-colour object, it uses the positions in the files, so centring each file would pull the pieces apart. A single 3MF that is opened instead of imported keeps its position and usually lands off the bed, as Fusion's own do. Centring wouldn't help there, because X=0, Y=0 is a corner of the bed. |
 | Include † | **This body**, or **Whole component** with everything visible in it. For a body at the top level, that is the whole design. Starts on This body. | Two of the Fusion 3MFs in Prusawire hold several bodies: the TFT50 cover has 11 and the MMU LCD cover has 12. |
-| Format † | Starts on STL, always binary. | 198 of the 224 STL and 3MF files in Prusawire are STLs. |
+| Format | Starts on 3MF for both destinations. STL is binary. | Erik chose 3MF as the default on 2026-12-28. |
 | Refinement † | Fusion's own High, Medium and Low. Starts on High. | Most Fusion STLs in Prusawire have the 10° facets that High gives. |
 | File name † | The body's name. If that is still a default like `Body1`, the component's name. For a body at the top level, the design's name without its version number. A whole component uses the component's name. | In 20 of the 24 Fusion 3MFs in Prusawire, every body still has a default name. |
 | Something below the picked face † | The dialog says how far down it goes. Export still works. | PrusaSlicer 3 stands a part on its lowest point, so the part won't rest on the picked face. |
@@ -113,9 +113,9 @@ The worker connects to the local MCP server, launching the slicer without a docu
 
 - **Unit tests,** outside Fusion: the turn for faces that point down, up, sideways and at an angle; turning real STLs and 3MFs written by Fusion; file names; messages.
 - **Integration test,** in Fusion: builds parts, exports them with the add-in's code, reads the files back and checks requirements 1 to 6. The parts include a moved and rotated component, a slanted face, a recessed face, a component with several bodies, an inch design and a design without history.
-- **End-to-end test,** in Fusion: opens the real command with a face selected, presses Export and checks the saved file. Erik presses Save, because a script can't operate the system's Save dialog.
+- **Command test in Fusion.** Drives the installed command and checks the saved STL and 3MF. The operator presses Save twice and Cancel once, then selects PrusaSlicer3 and presses Export. The script checks the temporary 3MF locally, including cleanup and remembered settings.
 
-**By hand:** open one STL and one 3MF in PrusaSlicer and check that the picked face is on the bed.
+**End-to-end check.** Send a 3MF with PrusaSlicer closed, then an STL with the slicer running. Use a separate project. Check the selected face is on the bed, one copy arrives per send, the key is reused and the temporary files are removed.
 
 ## To confirm
 

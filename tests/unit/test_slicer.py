@@ -99,6 +99,16 @@ class SlicerTest(unittest.TestCase):
             if req['method'] == 'notifications/initialized':
                 self.assertNotIn('id', req)
 
+    def test_client_identifies_the_installed_add_in(self):
+        manifest = Path(slicer.__file__).with_name('STLOrientExport.manifest')
+        metadata = json.loads(manifest.read_text())
+        self.send(KEY)
+        clients = [request['params']['clientInfo'] for _, _, request in self.server.requests
+                   if request['method'] == 'initialize']
+        self.assertTrue(clients)
+        for client in clients:
+            self.assertEqual(client, {'name': metadata['id'], 'version': metadata['version']})
+
     def test_saved_key_is_only_read_for_the_configured_port(self):
         self.send()
         self.store.assert_called_once_with(self.port)

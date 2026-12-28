@@ -2,16 +2,17 @@ STLOrientExport for Autodesk Fusion
 ===================================
 
 This add-in puts an Export Face Down button in Fusion. Pick the flat face a
-part should be printed on, then save an STL or 3MF or send it straight to
-PrusaSlicer.
+part should be printed on, then save a 3MF or STL or send it straight to
+PrusaSlicer. The format starts on 3MF and follows your last export while
+the add-in is running.
 
 
 To install it
 -------------
 
-1. Copy the entire STLOrientExport folder from this download into Fusion's
-   add-ins folder. If updating, stop the add-in first and keep a copy of
-   any custom settings in config.json.
+1. Copy the entire STLOrientExport folder, including resources, into
+   Fusion's add-ins folder. If updating, stop the add-in first and back up
+   its folder outside AddIns. Restore your settings in config.json.
 
    macOS:    ~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/
              In the Finder, choose Go > Go to Folder and paste that path.
@@ -27,8 +28,8 @@ To install it
 3. Find STLOrientExport in the list and turn on its Run switch. Run on Startup
    is already ticked, so the add-in starts with Fusion from then on.
 
-Export Face Down is now in the Select panel, near the right end of the Solid
-tab.
+Export Face Down appears in the Select panel on the Solid tab. If you set
+use_custom_panel to true in config.json, look in ERIKBUILD on that tab.
 
 
 To send a part to PrusaSlicer
@@ -37,13 +38,15 @@ To send a part to PrusaSlicer
 1. In PrusaSlicer 3.0.0-beta1 or newer, open Preferences > Services >
    MCP server. Turn on Enable MCP server and keep Require API key on.
    Copy the API key, close Preferences and select a print bed.
-2. In Export Face Down, choose PrusaSlicer as the destination. Paste the
-   key under PrusaSlicer setup and press Export. After a successful import
-   the key is saved in macOS Keychain or Windows Credential Manager.
-   Leave the field blank next time.
+2. In Export Face Down, pick a flat face and choose STL or 3MF. Select
+   PrusaSlicer3 in the Destination row. Paste the key under PrusaSlicer
+   setup and press Export. After a successful import the key is saved in
+   macOS Keychain or Windows Credential Manager. Leave the field blank
+   next time. Setup starts collapsed after the first successful send of
+   each Fusion session.
 
 Each export adds a copy to the selected bed. For a permanent file or
-Reload from disk, choose Save to file.
+Reload from disk, select File and press Export.
 
 The default MCP port is 16193. If needed, set prusaslicer_port or the full
 prusaslicer_path to the .app or .exe in config.json and restart the add-in.

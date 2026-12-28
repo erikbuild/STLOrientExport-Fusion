@@ -17,7 +17,9 @@ from support import check, close, mesh_reading  # noqa: E402
 TAG = 'STLOrientExportCommandTest'
 CMD_ID = 'erikbuild_STLOrientExport_exportFaceDown'
 INSTRUCTIONS = ('Three Save dialogs will open in this folder:\n{}\n\n'
-                'Press Save in the first two and Cancel in the third. If one opens anywhere else, press Cancel.')
+                'Press Save in the first two and Cancel in the third. If one opens anywhere else, press Cancel.\n\n'
+                'When the command pauses on the last 3MF, select PrusaSlicer3 and press Export. '
+                'Leave the key blank. The test keeps the model local.')
 BELOW_FACE = '{} mm of this part is below the face you picked, so it won\'t rest on that face.'
 
 driver = support.DialogDriver(TAG, CMD_ID)
@@ -80,8 +82,13 @@ def steps(design, bracket, surface, modules, folder, sent):
     check(len(pinned) == 1, 'the button is pinned in one panel on the Solid tab: {}'.format(pinned))
     driver.open(surface.faces.item(0))
     check((yield lambda: driver.is_open), 'Export Face Down opens')
-    check(driver.input('destination').selectedItem.name == 'Save to file' and not driver.input('slicer_setup').isVisible,
-          'the first export offers Save to file with the PrusaSlicer controls hidden')
+    check(adsk.core.DropDownCommandInput.cast(driver.input('format')) and chosen_settings()[1] == '3MF',
+          'one format dropdown starts on 3MF')
+    row = adsk.core.BrowserCommandInput.cast(driver.input('destination'))
+    check(row and not driver.input('slicer_setup').isVisible,
+          'the Destination row starts on File with setup hidden')
+    check(row.minimumHeight == row.maximumHeight == 28, 'Destination occupies one line')
+    check(driver.command.okButtonText == 'Export', 'File uses the native Export button')
     yield support.pause(1)  # Fusion hands over an earlier selection after the dialog opens.
     check(faces_picked() == 0 and note() is None, 'a face of a surface body selected first isn\'t used: {} picked, '
                                                   'the note is {!r}'.format(faces_picked(), note()))
@@ -90,6 +97,7 @@ def steps(design, bracket, surface, modules, folder, sent):
     driver.pick('bottom_face', slope)
     yield support.pause(1)
     check(faces_picked() == 1 and note() is None, 'with nothing below the picked face, the note is {!r}'.format(note()))
+    choose('format', 'STL')
     check(driver.press_ok(), 'Export pressed, then Save')
     yield CMD_ID
     check(files_in(folder) == ['Block.stl'], 'the folder holds {}'.format(files_in(folder)))
@@ -98,6 +106,7 @@ def steps(design, bracket, surface, modules, folder, sent):
     driver.open(slope)
     check((yield lambda: driver.is_open and faces_picked() == 1), 'the face selected before the dialog opens is used')
     yield support.pause(1)
+    check(chosen_settings()[1] == 'STL', 'the next export remembers the chosen STL format')
     choose('include', 'Whole component')
     check((yield lambda: note() == BELOW_FACE.format('18.03')), 'with the whole component, the note is {!r}'.format(note()))
     choose('format', '3MF')
@@ -109,6 +118,7 @@ def steps(design, bracket, surface, modules, folder, sent):
 
     driver.open(slope)
     check((yield lambda: driver.is_open and faces_picked() == 1), 'the dialog opens a third time, with a face picked')
+    check((yield lambda: driver.input('destination').isEnabled), 'the destination is ready before pressing Export')
     check(chosen_settings() == ('Whole component', '3MF', 'Low'), 'it kept the last settings: {}'.format(chosen_settings()))
     choose('format', 'STL')
     check(driver.press_ok(), 'Export pressed, then Cancel')
@@ -135,11 +145,10 @@ def steps(design, bracket, surface, modules, folder, sent):
     driver.open(slope)
     check((yield lambda: driver.is_open and faces_picked() == 1), 'the dialog opens for a slicer export')
     choose('format', '3MF')
-    choose('destination', 'PrusaSlicer')
-    check((yield lambda: driver.input('slicer_setup').isVisible), 'choosing PrusaSlicer shows its setup')
+    check(not driver.input('slicer_setup').isVisible, 'saving files keeps File selected')
     key = driver.input('slicer_setup').children.itemById('api_key')
     check(key.isPassword and not key.value, 'the key field is masked and starts empty')
-    check(driver.press_ok(), 'Export pressed with PrusaSlicer selected')
+    support.log(TAG, 'Select PrusaSlicer3, then press Export.')
     yield CMD_ID
     check((yield lambda: sent and all(module._delivery is None for module in modules)),
           'the worker delivered the model and Fusion received the completion event')
@@ -150,6 +159,14 @@ def steps(design, bracket, surface, modules, folder, sent):
               'the slicer got the component name and its temporary folder was removed')
         support.attempt(check_mesh, path, data, below_slope.below_component, low_3mf)
     check(files_in(folder) == ['Block.stl', 'Bracket.3mf'], 'the Save folder still has the same two files')
+    driver.open(slope)
+    check((yield lambda: driver.is_open and faces_picked() == 1), 'the command reopens after the send')
+    setup = driver.input('slicer_setup')
+    check(setup.isVisible and not setup.isExpanded, 'PrusaSlicer3 is remembered and setup is collapsed')
+    check(driver.command.okButtonText == 'Export', 'PrusaSlicer3 also uses the native Export button')
+    ui.terminateActiveCommand()
+    yield CMD_ID
+    check(len(sent) == 1, 'cancelling the dialog does not repeat the send')
 
     check(design.timeline.count == timeline, 'exporting leaves the timeline at {} (now {})'.format(
         timeline, design.timeline.count))
@@ -171,8 +188,8 @@ def isolated_steps(design, bracket, surface, modules, folder):
         for module in modules:
             _settings_before.append((module, dict(module.remembered), module.send_model, module._connected))
             module.send_model = receive
-            module.remembered.update(include='This body', format='STL', refinement='High',
-                                     destination='Save to file', folder=folder)
+            module._connected = False
+            module.remembered.update(module.DEFAULTS, folder=folder)
         yield from steps(design, bracket, surface, modules, folder, sent)
     finally:
         restore_settings()
